@@ -17,7 +17,7 @@ Start with the picture manual, [manual/assembly-manual.pdf](manual/assembly-manu
 ## Stage 0 — Before you cut
 
 1. **Choose the exit side.** The drawings show the *left-exit* module: side opening in the left wall, front opening on the right. For a *right-exit* module, build the front wall and both side walls as mirror images: draw each layout on the **other** face of the plywood. Positions measured "from the front edge" stay the same.
-2. **Test site.** Firm, level ground, shade, both openings with a free approach, and **at least 300 mm free behind** the module for the lid to open (D2).
+2. **Site.** Firm, level ground, shade, both openings with a free approach, and **at least 300 mm free behind** the module for the lid to open (D2).
 3. Collect the store-cut parts and label every piece with its id in pencil, inside faces.
 
 ## Stage 1 — Cut at home
@@ -92,8 +92,8 @@ Joint screws: 6 × 100 through a whole panel into the next panel's battens; 5 ×
 1. Sand every reachable edge round (≈ 3 mm), opening edges more (≈ 6 mm), inside and out. 80 then 120 grit.
 2. Hand check inside and around both openings: no splinter, no proud screw head, no screw tip, no exposed foam (WEL-02).
 3. Paint the outside faces, all plywood edges, floor underside and legs. Water-based exterior paint. **Inside stays raw wood.** Keep paint off the gasket.
-4. Let paint cure at least one week before the tests with straw, and before any cat.
+4. Let paint cure at least one week before straw and cats.
 
-## Stage 9 — Record
+## Stage 9 — Checks
 
-Weigh the finished module on a bathroom scale (lid closed, no straw). Record weight, actual stock sizes, every deviation and photos in [test-log.xlsx](test-log.xlsx). Then run the [test protocol](test-protocol.md).
+Tick the six [checks](checks.md), add straw, put it out.

@@ -44,7 +44,7 @@ Check before buying: battens straight and 43–45 mm (they set the core thicknes
 | PVCSTRIP | 0.5 m | Clear flexible PVC strip 200 × 2 mm |
 | LINER | 1 | Corrugated PP sheet 3–4 mm, ≥ 600 × 450 |
 
-## Consumables, site, tests
+## Consumables, site, bedding
 
 | Key | Qty | What |
 | --- | ---: | --- |
@@ -52,9 +52,7 @@ Check before buying: battens straight and 43–45 mm (they set the core thicknes
 | PAINT | 1 L | Water-based exterior wood paint, light colour |
 | SAND | 1 set | Sandpaper 80 and 120 |
 | SLAB | 4 | Paving slab ≈ 300 × 300 (optional) |
-| STRAW | 1 | Small bale of straw |
-| TUBE150 | 1 | Cardboard tube Ø150 mm, 300 mm long (opening gauge) |
-| LOGGER | 2 | Temperature/humidity loggers (optional) |
+| STRAW | 1 | Small bale of straw (bedding, never blankets) |
 
 ## Tools
 

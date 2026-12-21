@@ -1,6 +1,6 @@
 # Prototype P1 — first passive build of C1 r1.1
 
-Status: build pack for the **first unoccupied test prototype** (roadmap Phase 2). Not a build-ready release. No cat uses P1 before the tests in [test-protocol.md](test-protocol.md) pass.
+Status: build pack for the **first prototype** (roadmap Phase 2). Not a build-ready release. Before the first cat, tick the short [checks](checks.md).
 
 P1 is the C1 r1.1 CAD model ([designs/cad](../../designs/cad/README.md)), method 1 sealed sandwich panels, built with ordinary tools and DIY-store stock. Its purpose is to find what the CAD does not show yet: hardware, fit, rain, cleaning, condensation.
 
@@ -11,16 +11,15 @@ P1 is the C1 r1.1 CAD model ([designs/cad](../../designs/cad/README.md)), method
 | [shopping-list.pdf](shopping-list.pdf) / [.xlsx](shopping-list.xlsx) / [.md](shopping-list.md) | What to buy, generic (keys, quantities, acceptable substitutes). Local products by country: [sourcing/](../../sourcing/README.md) |
 | [cut-plan.pdf](cut-plan.pdf) / [.xlsx](cut-plan.xlsx) | Where every part comes from on each sheet, board and batten |
 | [cut_plan.py](cut_plan.py) | Regenerates the cut plan from `designs/cad/exports/cutlist.xlsx` and checks it |
-| [manual/assembly-manual.pdf](manual/assembly-manual.pdf) | **Picture assembly manual**, 14 steps, almost no text (drawn from the CAD by [make_manual.py](manual/make_manual.py)) |
+| [manual/assembly-manual.pdf](manual/assembly-manual.pdf) | **Picture assembly manual**, 16 steps, almost no text (drawn from the CAD by [make_manual.py](manual/make_manual.py)) |
 | [build-guide.md](build-guide.md) | Same build in words, with every measurement and check |
-| [test-protocol.md](test-protocol.md) | Unoccupied tests T1–T10 with pass conditions |
-| [test-log.xlsx](test-log.xlsx) | Blank log to fill during tests |
+| [checks.md](checks.md) | Six common-sense checks before the first cat |
 
 Part ids (P01–P68) are the CAD cut list ids, shown on the drawing sheets of [C1-drawings.pdf](../../designs/cad/exports/C1-drawings.pdf). X01–X03 are small prototype additions cut from offcuts.
 
 ## Prototype choices that differ from the CAD r1.1
 
-Each one is to be confirmed by the tests, then fed back into the CAD (r2).
+Each one is to be confirmed in use, then fed back into the CAD (r2).
 
 | # | P1 choice | CAD r1.1 | Why |
 | --- | --- | --- | --- |

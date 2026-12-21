@@ -578,6 +578,6 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
     # 16 done
     def s16(ax):
         scene(ax, VIEW, ctx=[], new=BODY + LEGS + LID + SCREEN, labels=False, arrows=False)
-    page(pdf, 16, "✓", s16, side=hw_list(("foam",), ("text", "T1 … T10")))
+    page(pdf, 16, "✓", s16, side=hw_list(("foam",), ("text", "checks.md")))
 
 print("manual written:", os.path.join(OUT, "assembly-manual.pdf"))
