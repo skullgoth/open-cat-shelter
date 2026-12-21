@@ -12,14 +12,14 @@ Plywood 15 mm - sheet 1,P01,Front wall - outer skin,738.0,439.4,1534,0
 Plywood 15 mm - sheet 1,P21,Left wall - outer skin,558.0,538.6,0,657
 Plywood 15 mm - sheet 1,P35,Right wall - outer skin,558.0,538.6,562,657
 Plywood 15 mm - sheet 1,P42,Floor - outer skin (underside),600.0,450.0,1124,657
-Plywood 15 mm - sheet 1,P60,Divider panel,454.1,440.0,1728,657
+Plywood 15 mm - sheet 1,P64,Divider panel,454.1,440.0,1728,657
 Plywood 15 mm - sheet 1,X01,"Hinge packer strip, rear wall",738.0,60.0,1534,443
-Plywood 15 mm - sheet 1,X02,Divider guide strip,400.0,30.0,1534,507
-Plywood 15 mm - sheet 1,X03,Divider guide strip,400.0,30.0,1938,507
-Plywood 15 mm - sheet 1,X04,Divider guide strip,30.0,400.0,2276,0
-Plywood 15 mm - sheet 1,X05,Divider guide strip,30.0,400.0,2310,0
-Plywood 15 mm - sheet 1,X06,PVC strip clamp bar,200.0,30.0,2276,404
-Plywood 15 mm - sheet 1,X07,PVC strip clamp bar,200.0,30.0,2276,443
+Plywood 15 mm - sheet 1,P62,Divider guide rear L,435.0,15.0,1534,507
+Plywood 15 mm - sheet 1,P63,Divider guide rear R,435.0,15.0,1973,507
+Plywood 15 mm - sheet 1,X02,PVC strip clamp bar,200.0,30.0,2276,443
+Plywood 15 mm - sheet 1,X03,PVC strip clamp bar,200.0,30.0,2276,0
+Plywood 15 mm - sheet 1,P60,Divider guide front L,15.0,357.7,2480,0
+Plywood 15 mm - sheet 1,P61,Divider guide front R,357.7,15.0,0,1200
 XPS 40 mm - board 1,P54,Lid - insulation,700.0,565.1,0,0
 XPS 40 mm - board 1,P19,Rear wall - insulation,512.0,442.8,702,0
 XPS 40 mm - board 2,P40,Right wall - insulation,470.0,442.1,0,0
@@ -66,7 +66,7 @@ XPS 40 mm - board 3,P32,Left wall - insulation (c),442.1,178.0,0,0
 "Softwood batten planed 44x44, 2400 mm #6",P27,Side opening sill,150.0,,2162,
 "Softwood batten planed 44x44, 2400 mm #7",P08,Front wall - opening stud A,351.4,,0,
 "Softwood batten planed 44x44, 2400 mm #7",P09,Front wall - opening stud B,351.4,,354,
-"Post 70 x 70, 2400 mm #1",P61,Leg FL,200.0,,0,
-"Post 70 x 70, 2400 mm #1",P62,Leg FR,200.0,,203,
-"Post 70 x 70, 2400 mm #1",P63,Leg RL,200.0,,406,
-"Post 70 x 70, 2400 mm #1",P64,Leg RR,200.0,,609,
+"Post 70 x 70, 2400 mm #1",P65,Leg FL,200.0,,0,
+"Post 70 x 70, 2400 mm #1",P66,Leg FR,200.0,,203,
+"Post 70 x 70, 2400 mm #1",P67,Leg RL,200.0,,406,
+"Post 70 x 70, 2400 mm #1",P68,Leg RR,200.0,,609,

@@ -82,10 +82,10 @@ Joint screws: 6 × 100 through a whole panel into the next panel's battens; 5 ×
 
 ## Stage 7 — Fittings
 
-1. **PVC flaps**, each opening: 3 strips 60 × 210 mm, bottom corners rounded with scissors. Hang them outside, overlapping 15 mm, top 30 mm clamped under bar X06/X07 just above the opening, 3 screws 4 × 40 into the head batten. Trim the bottoms to 10 mm above the sill. They swing both ways: nothing latches (WEL-01).
-2. **Divider guides** (X02–X05, 30 × 400): one pair on the front wall inner face, one pair on the rear wall inner face, leaving an **18 mm slot** centred 300 mm from the side wall inner faces. Rear pair: from the floor up. Front pair: cut to 240 mm, from 130 mm above the floor up (the pass-through is below). 3 screws 4 × 25 each, no glue.
-3. **Divider** P60 (15 mm): 440 mm long, 376 mm high at the front, 454 mm at the rear (straight top), with a 120 × 120 mm notch at the bottom front corner. It slides into the guides by hand.
-4. **Floor liner:** corrugated PP cut to 2 × (290 × 440) mm, corners rounded. One piece each side of the divider. Without the divider, one 595 × 440 piece.
+1. **PVC flaps**, each opening: 3 strips 60 × 210 mm, bottom corners rounded with scissors. Hang them outside, overlapping 15 mm, top 30 mm clamped under bar X02/X03 just above the opening, 3 screws 4 × 40 into the head batten. Trim the bottoms to 10 mm above the sill. They swing both ways: nothing latches (WEL-01).
+2. **Divider guides** P60–P63 (15 mm ply strips, 30 mm wide; front pair 358 mm long, rear pair 435 mm, top end cut to the roof slope): two on the front wall inner face, two on the rear wall inner face. Each **stands on the floor**, flat against the inner skin; the sloped top end stays just below the lid. The two strips of a pair leave an **18 mm slot** whose centre is 300 mm from each side wall inner face (use a 15 mm offcut plus two 1.5 mm shims as spacer). 3 screws 4 × 25 per strip, no glue (removable).
+3. **Divider** P64 (15 mm): 440 mm long, straight top following the roof slope, with a 120 × 120 mm pass-through hole at the bottom, 40 mm behind its front edge. Lower it from above into both slots until it stands on the floor. No screw: it lifts out for cleaning.
+4. **Floor liner:** corrugated PP cut to 2 × (290 × 415) mm, corners rounded. One piece each side of the divider, between the guides. Without the divider, one 595 × 415 piece.
 
 ## Stage 8 — Finish and safety pass
 

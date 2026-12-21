@@ -8,7 +8,7 @@ Writes prototype/p1/manual/assembly-manual.pdf (and page previews in manual/png/
 Every view is an orthographic line drawing of the real CAD solids: parts added in
 a step are drawn bold and pulled out along their assembly direction, parts already
 in place are grey. Prototype hardware that is not in the CAD yet (packer, hinges,
-brackets, guides, flaps, liner) is drawn from the build-guide dimensions.
+brackets, flaps, liner) is drawn from the build-guide dimensions.
 """
 import csv
 import math
@@ -366,6 +366,22 @@ def hw_list(*rows):
     return f
 
 
+class _Shift:
+    """Axes proxy that moves every y coordinate down by dy (to stack a hw_list under a sketch)."""
+    def __init__(self, ax, dy):
+        self.ax, self.dy = ax, dy
+
+    def text(self, x, y, *a, **k):
+        return self.ax.text(x, y + self.dy, *a, **k)
+
+    def plot(self, xs, ys, *a, **k):
+        return self.ax.plot(xs, [v + self.dy for v in ys], *a, **k)
+
+    def add_patch(self, p):
+        p.set_transform(matplotlib.transforms.Affine2D().translate(0, self.dy) + self.ax.transData)
+        return self.ax.add_patch(p)
+
+
 def box(x, y, z, dx, dy, dz):
     return Part.makeBox(dx, dy, dz, V(x, y, z))
 
@@ -387,11 +403,12 @@ REAR_TOP = SOLIDS["Rear wall - outer skin"].Shape.BoundBox.ZMax
 PACKER = box(0, D, REAR_TOP - 60, W, 15, 60)
 HINGES = [box(x - 37, D + 15, REAR_TOP - 25, 75, 2, 50) for x in (100, W / 2, W - 100)]
 xm = W / 2
-GUIDES = [box(WALL + 300 - 9 - 30 + 0, WALL, par("FloorTop") + 130, 30, 15, 240),
-          box(WALL + 300 + 9, WALL, par("FloorTop") + 130, 30, 15, 240),
-          box(WALL + 300 - 9 - 30, D - WALL - 15, par("FloorTop"), 30, 15, 400),
-          box(WALL + 300 + 9, D - WALL - 15, par("FloorTop"), 30, 15, 400)]
-LINERS = [box(WALL + 2, WALL + 5, par("FloorTop"), 290, 440, 4), box(WALL + 308, WALL + 5, par("FloorTop"), 290, 440, 4)]
+GUIDE_LABELS = [l for l in DIV if l.startswith("Divider guide")]
+SLOT = par("DividerThk") + 2 * par("SlotPlay")
+LINER_D = math.floor((D - 2 * WALL - 2 * par("GuideT") - 4) / 5) * 5
+LINER_W = math.floor((W - 2 * WALL - par("DividerThk") - 4) / 2 / 5) * 5
+LINERS = [box(WALL + 1, WALL + par("GuideT") + 2, par("FloorTop"), LINER_W, LINER_D, 4),
+          box(W - WALL - 1 - LINER_W, WALL + par("GuideT") + 2, par("FloorTop"), LINER_W, LINER_D, 4)]
 
 
 def bracket(xc, yc, sx, sy):
@@ -512,24 +529,53 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
     page(pdf, 11, f"{pid('Screen spacer L')}–{pid('Screen sheet')[1:]}", s11,
          side=hw_list(("screw", 40, 4, 15), ("screw", 30, 4, 12)))
 
-    # 12 inside: guides, divider, liner (lid removed for clarity)
+    # 12 guides: screwed to the front and rear inner faces, standing on the floor (lid removed)
+    VIEW_TOP = View(-25, 70)
+
+    def guide_detail(ax):
+        """Top view of one slot: wall inner face, two guides, divider, dimensions."""
+        y = 255
+        ax.text(8, y + 22, "▼", fontsize=8)
+        ax.add_patch(Rectangle((5, y), 110, 10, fc=(0.93, 0.85, 0.70), ec=INK, lw=0.9))
+        gx = 60 - SLOT / 2 * 1.2
+        for x0 in (gx - 30 * 1.2, 60 + SLOT / 2 * 1.2):
+            ax.add_patch(Rectangle((x0, y - 15 * 1.2), 30 * 1.2, 15 * 1.2, fc=FILL["extra"], ec=INK, lw=1.4))
+        ax.add_patch(Rectangle((60 - 7.5 * 1.2, y - 40), 15 * 1.2, 40, fc="white", ec=GREY, lw=0.8, ls=(0, (3, 2))))
+        ax.annotate("", xy=(60 - SLOT / 2 * 1.2, y - 27), xytext=(60 + SLOT / 2 * 1.2, y - 27),
+                    arrowprops=dict(arrowstyle="<->", lw=0.7, color=INK, shrinkA=0, shrinkB=0))
+        ax.text(60, y - 50, f"{SLOT:g}", ha="center", fontsize=10, weight="bold")
+        ax.text(8, y - 70, f"30 × 15\n{par('DividerThk'):g} + 2 × {par('SlotPlay'):g}", fontsize=8, va="top")
+        hw_list(("screw", 25, 4, "4 × 3"), ("text", "↕ 0  (floor)"), ("text", f"↔ {W / 2 - WALL:g}  (side wall → slot centre)"))(_Shift(ax, -125))
+
     def s12(ax):
-        scene(ax, VIEW, ctx=BODY + LEGS,
-              new=[("X02–05", GUIDES[0].copy(), FILL["extra"], V(0, 0, 0))] + [("", g.copy(), FILL["extra"], V(0, 0, 0)) for g in GUIDES[1:]] +
-                  [(pid("Divider panel"), S("Divider panel"), (1, 1, 1), V(0, 0, 420))] +
-                  [("", l.copy(), (0.9, 0.95, 0.9), V(0, 0, 260)) for l in LINERS])
-    page(pdf, 12, f"X02–X05  +  {pid('Divider panel')}", s12, side=hw_list(("text", "| 18 |"), ("screw", 25, 4, 12), ("text", "↕ 130")))
+        scene(ax, VIEW_TOP, ctx=BODY,
+              new=[(pid(l) if i in (0, 2) else "", S(l), FILL["extra"], V(0, 0, 380))
+                   for i, l in enumerate(GUIDE_LABELS)])
+    gids = [pid(l) for l in GUIDE_LABELS]
+    page(pdf, 12, f"{gids[0]}–{gids[-1][1:]}  ·  15 × 30", s12, side=guide_detail,
+         note="Guide on the floor, flat against the inner skin. 3 screws each. Slot centred, 300 mm from each side wall.")
 
-    # 13 flaps
+    # 13 divider slides down into the slots and stands on the floor
     def s13(ax):
-        scene(ax, VIEW, ctx=BODY + LEGS + LID + SCREEN,
-              new=[("X06", CLAMP_F.copy(), FILL["extra"], V(0, -150, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(0, -110, 0)) for f in FLAPS_F] +
-                  [("X07", CLAMP_S.copy(), FILL["extra"], V(-150, 0, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(-110, 0, 0)) for f in FLAPS_S])
-    page(pdf, 13, "X06 + X07", s13, side=hw_list(("text", "60 × 210  × 6"), ("screw", 40, 4, 6), ("text", "↕ 10")))
+        scene(ax, VIEW_TOP, ctx=BODY + GUIDE_LABELS, new=[(pid("Divider panel"), S("Divider panel"), (1, 1, 1), V(0, 0, 450))])
+    page(pdf, 13, pid("Divider panel"), s13, side=hw_list(("text", "↓  floor"), ("text", "no screw, no glue")),
+         note="The divider is held only by the slots and rests on the floor. The 120 × 120 hole at the bottom front is the pass between the two rooms.")
 
-    # 14 done
+    # 14 floor liners
     def s14(ax):
+        scene(ax, VIEW_TOP, ctx=BODY + DIV, new=[("", l.copy(), (0.9, 0.95, 0.9), V(0, 0, 260)) for l in LINERS])
+    page(pdf, 14, "PP", s14, side=hw_list(("text", f"{LINER_W:g} × {LINER_D:g}  × 2")))
+
+    # 15 flaps
+    def s15(ax):
+        scene(ax, VIEW, ctx=BODY + LEGS + LID + SCREEN,
+              new=[("X02", CLAMP_F.copy(), FILL["extra"], V(0, -150, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(0, -110, 0)) for f in FLAPS_F] +
+                  [("X03", CLAMP_S.copy(), FILL["extra"], V(-150, 0, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(-110, 0, 0)) for f in FLAPS_S])
+    page(pdf, 15, "X02 + X03", s15, side=hw_list(("text", "60 × 210  × 6"), ("screw", 40, 4, 6), ("text", "↕ 10")))
+
+    # 16 done
+    def s16(ax):
         scene(ax, VIEW, ctx=[], new=BODY + LEGS + LID + SCREEN, labels=False, arrows=False)
-    page(pdf, 14, "✓", s14, side=hw_list(("foam",), ("text", "T1 … T10")))
+    page(pdf, 16, "✓", s16, side=hw_list(("foam",), ("text", "T1 … T10")))
 
 print("manual written:", os.path.join(OUT, "assembly-manual.pdf"))

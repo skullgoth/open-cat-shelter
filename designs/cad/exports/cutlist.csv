@@ -58,8 +58,12 @@ P56,Roof screen,Screen spacer L,Softwood batten planed 27x44,27.0,653.1,44.0,
 P57,Roof screen,Screen spacer M,Softwood batten planed 27x44,27.0,653.1,44.0,
 P58,Roof screen,Screen spacer R,Softwood batten planed 27x44,27.0,653.1,44.0,
 P59,Roof screen,Screen sheet,"Plywood exterior (CTBX) 10 mm, painted light colour",10.0,788.0,653.1,
-P60,Divider,Divider panel,Plywood exterior (CTBX) 15 mm,15.0,454.1,440.0,"profile, see drawing"
-P61,Legs,Leg FL,"Post 70x70, treated class 4",70.0,200.0,70.0,
-P62,Legs,Leg FR,"Post 70x70, treated class 4",70.0,200.0,70.0,
-P63,Legs,Leg RL,"Post 70x70, treated class 4",70.0,200.0,70.0,
-P64,Legs,Leg RR,"Post 70x70, treated class 4",70.0,200.0,70.0,
+P60,Divider,Divider guide front L,Plywood exterior (CTBX) 15 mm,30.0,357.7,15.0,sloped edge 10.1 deg: 355 / 358 mm
+P61,Divider,Divider guide front R,Plywood exterior (CTBX) 15 mm,30.0,357.7,15.0,sloped edge 10.1 deg: 355 / 358 mm
+P62,Divider,Divider guide rear L,Plywood exterior (CTBX) 15 mm,30.0,435.0,15.0,sloped edge 10.1 deg: 432 / 435 mm
+P63,Divider,Divider guide rear R,Plywood exterior (CTBX) 15 mm,30.0,435.0,15.0,sloped edge 10.1 deg: 432 / 435 mm
+P64,Divider,Divider panel,Plywood exterior (CTBX) 15 mm,15.0,454.1,440.0,"profile, see drawing"
+P65,Legs,Leg FL,"Post 70x70, treated class 4",70.0,200.0,70.0,
+P66,Legs,Leg FR,"Post 70x70, treated class 4",70.0,200.0,70.0,
+P67,Legs,Leg RL,"Post 70x70, treated class 4",70.0,200.0,70.0,
+P68,Legs,Leg RR,"Post 70x70, treated class 4",70.0,200.0,70.0,

@@ -49,6 +49,10 @@ PARAMETERS = (
     ("DividerGap", "5 mm", "Divider clearance to walls and lid [guess]"),
     ("PassWidth", "120 mm", "Divider pass-through width (WEL-04 guess)"),
     ("PassHeight", "120 mm", "Divider pass-through height (WEL-04 guess)"),
+    ("PassOffset", "40 mm", "Divider front leg: solid width kept in front of the pass-through, so the divider stands in its front guides from the floor"),
+    ("GuideW", "30 mm", "Divider guide strip width (15 mm plywood strips, two per wall, floor to top)"),
+    ("GuideT", "15 mm", "Divider guide strip thickness = slot depth"),
+    ("SlotPlay", "1.5 mm", "Clearance each side of the divider in its slot"),
     ("OpenAngle", "0 deg", "Roof opening angle, 0 = closed, checked to 110 deg"),
     ("MirrorSide", "0", "0 = side opening left + front opening right; 1 = mirrored"),
     # derived
@@ -209,6 +213,7 @@ ABOVE0 = _slanted("CutAboveRoof", "0 mm", True)
 ABOVE_TB = _slanted("CutAboveTopBand", "TopBand", True)
 BELOW_TB = _slanted("CutBelowTopBand", "TopBand", False)
 ABOVE_DIV = _slanted("CutAboveDivider", "DividerGap", True)
+ABOVE_GUIDE = _slanted("CutAboveGuide", "DividerGap + 20 mm", True)
 
 FRONT_OPEN = box("OpeningFront", "FrontEntryX", "-10 mm", "EntryZ", "EntryWidth", "Wall + 20 mm", "EntryHeight", hidden=True)
 SIDE_OPEN = box("OpeningSide", "SideWallX - 10 mm", "SideEntryY", "EntryZ", "Wall + 20 mm", "EntryWidth", "EntryHeight", hidden=True)
@@ -331,11 +336,18 @@ for n, x, y in (("FL", "0 mm", "0 mm"), ("FR", "Width - Leg", "0 mm"), ("RL", "0
     part(box(f"Leg{n}", x, y, "0 mm", "Leg", "Leg", G), "leg", "Legs", f"Leg {n}", g)
 
 # ---------------------------------------------------------------- divider
-g = grp("Divider", "Removable divider (optional)", ROOT)
+# Removable divider standing on the floor between two pairs of guide strips
+# (front and rear wall inner faces, floor to near the roof). The pass-through is
+# an opening near the front, so the divider keeps a solid front leg in its guides.
+g = grp("Divider", "Removable divider (optional) and its guides", ROOT)
 raw = box("DividerRaw", "Width / 2 - DividerThk / 2", "Wall + DividerGap", "FloorTop", "DividerThk", "ClearDepth - 2 * DividerGap", TALL, hidden=True)
 raw = cut("DividerTop", raw, ABOVE_DIV, hidden=True)
-pas = box("DividerPass", "Width / 2 - DividerThk", "Wall", "FloorTop - 1 mm", "2 * DividerThk", "DividerGap + PassWidth", "PassHeight + 1 mm", hidden=True)
+pas = box("DividerPass", "Width / 2 - DividerThk", "Wall + DividerGap + PassOffset", "FloorTop - 1 mm", "2 * DividerThk", "PassWidth", "PassHeight + 1 mm", hidden=True)
 part(cut("DividerPanel", raw, pas), "divider", "Divider", "Divider panel", g)
+for end, y in (("front", "Wall"), ("rear", "Depth - Wall - GuideT")):
+    for side, x in (("L", "Width / 2 - DividerThk / 2 - SlotPlay - GuideW"), ("R", "Width / 2 + DividerThk / 2 + SlotPlay")):
+        graw = box(f"Guide{end}{side}Raw", x, y, "FloorTop", "GuideW", "GuideT", TALL, hidden=True)
+        part(cut(f"Guide{end.capitalize()}{side}", graw, ABOVE_GUIDE), "divider", "Divider", f"Divider guide {end} {side}", g)
 
 # ---------------------------------------------------------------- lid (sandwich) + screen, hinged
 HINGE = ("placement(vector(0 mm; HingeY; HingeZ); rotation(vector(1; 0; 0); -OpenAngle))"

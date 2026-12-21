@@ -17,6 +17,7 @@ Needs matplotlib. Works for any parameter set exported by the CAD.
 import csv
 import os
 import random
+import re
 import sys
 
 import matplotlib
@@ -43,7 +44,8 @@ def group_of(r):
     if m.startswith("xps"):
         return "xps"
     if "plywood" in m:
-        return f"ply{float(r['thickness_mm']):.0f}"
+        mt = re.search(r"(\d+(?:\.\d+)?)\s*mm", r["material"])
+        return f"ply{float(mt.group(1) if mt else r['thickness_mm']):.0f}"
     if "post" in m:
         return "post"
     if "batten" in m:
@@ -62,8 +64,7 @@ wall = sum(float(r["thickness_mm"]) for r in rows if r["part"].startswith("Front
            and r["part"].endswith(("outer skin", "inner skin", "batten bottom")))
 width = max(float(r["length_mm"]) for r in rows if r["part"] == "Front wall - outer skin")
 EXTRA = [("X01", width, 60.0, "Hinge packer strip, rear wall")]
-EXTRA += [(f"X0{i}", 400.0, 30.0, "Divider guide strip") for i in range(2, 6)]
-EXTRA += [(f"X0{i}", 200.0, 30.0, "PVC strip clamp bar") for i in range(6, 8)]
+EXTRA += [(f"X0{i}", 200.0, 30.0, "PVC strip clamp bar") for i in (2, 3)]
 groups[outer] += EXTRA
 
 

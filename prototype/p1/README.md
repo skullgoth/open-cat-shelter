@@ -16,7 +16,7 @@ P1 is the C1 r1.1 CAD model ([designs/cad](../../designs/cad/README.md)), method
 | [test-protocol.md](test-protocol.md) | Unoccupied tests T1–T10 with pass conditions |
 | [test-log.csv](test-log.csv) | Blank log to fill during tests |
 
-Part ids (P01–P64) are the CAD cut list ids, shown on the drawing sheets of [C1-drawings.pdf](../../designs/cad/exports/C1-drawings.pdf). X01–X07 are small prototype additions cut from offcuts.
+Part ids (P01–P68) are the CAD cut list ids, shown on the drawing sheets of [C1-drawings.pdf](../../designs/cad/exports/C1-drawings.pdf). X01–X03 are small prototype additions cut from offcuts.
 
 ## Prototype choices that differ from the CAD r1.1
 

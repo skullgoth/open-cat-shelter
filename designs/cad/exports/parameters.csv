@@ -25,6 +25,10 @@ parameter,value,meaning
 'DividerGap,5.0 mm,'Divider clearance to walls and lid [guess]
 'PassWidth,120.0 mm,'Divider pass-through width (WEL-04 guess)
 'PassHeight,120.0 mm,'Divider pass-through height (WEL-04 guess)
+'PassOffset,40.0 mm,"'Divider front leg: solid width kept in front of the pass-through, so the divider stands in its front guides from the floor"
+'GuideW,30.0 mm,"'Divider guide strip width (15 mm plywood strips, two per wall, floor to top)"
+'GuideT,15.0 mm,'Divider guide strip thickness = slot depth
+'SlotPlay,1.5 mm,'Clearance each side of the divider in its slot
 'OpenAngle,0.0 deg,"'Roof opening angle, 0 = closed, checked to 110 deg"
 'MirrorSide,0,'0 = side opening left + front opening right; 1 = mirrored
 'Wall,69.0 mm,'Panel thickness
