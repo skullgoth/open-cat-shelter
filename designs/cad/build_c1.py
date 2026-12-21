@@ -28,26 +28,31 @@ PARAMETERS = (
     ("FrontHeight", "380 mm", "Inside height at front wall inner face (concept)"),
     ("RearHeight", "460 mm", "Inside height at rear wall inner face (concept)"),
     ("OuterSkin", "15 mm", "Outer plywood, exterior grade (concept)"),
-    ("Core", "40 mm", "Insulation thickness = batten thickness (concept)"),
-    ("InnerSkin", "9 mm", "Inner plywood liner (concept)"),
-    ("Batten", "40 mm", "Batten face width; battens are Core x Batten [guess: 40x40 planed]"),
+    ("Core", "44 mm", "Core thickness = batten thickness; 44 mm = standard French planed batten 44x44 (rev r1.1)"),
+    ("Insulation", "40 mm", "Insulation board inside the core (XPS 40 mm); a core thicker than the board leaves a closed air gap"),
+    ("InnerSkin", "10 mm", "Inner plywood liner; 10 mm = standard okoume/exterior thickness in France (rev r1.1)"),
+    ("Batten", "44 mm", "Batten face width; battens are Core x Batten (planed 44x44)"),
     ("GroundClearance", "200 mm", "Floor underside above ground (ENV-02)"),
     ("Leg", "70 mm", "Square leg section [guess]"),
     ("EntryWidth", "150 mm", "Clear opening width (WEL-01)"),
     ("EntryHeight", "170 mm", "Clear opening height (WEL-01)"),
     ("EntrySill", "60 mm", "Opening bottom above finished floor [guess, concept 50-80]"),
-    ("CornerOffset", "80 mm", "Inside corner to opening edge; min 2 x Batten so jamb studs clear the corner battens"),
+    ("CornerOffset", "88 mm", "Inside corner to opening edge; min 2 x Batten so jamb studs clear the corner battens"),
     ("FrontOverhang", "40 mm", "Lid overhang at front [guess]"),
     ("RearOverhang", "15 mm", "Lid overhang at rear [guess]"),
     ("SideOverhang", "25 mm", "Lid overhang each side [guess]"),
     ("SealGap", "3 mm", "Gasket gap between wall tops and lid [guess]"),
-    ("RoofGap", "25 mm", "Ventilated gap between lid and screen (concept 25-40)"),
-    ("Spacer", "40 mm", "Width of screen spacer battens [guess]"),
-    ("Screen", "9 mm", "Solar/rain screen sheet thickness [guess]"),
-    ("DividerThk", "12 mm", "Removable divider plywood [guess]"),
+    ("RoofGap", "27 mm", "Ventilated gap between lid and screen = spacer thickness (planed 27x44)"),
+    ("Spacer", "44 mm", "Width of screen spacer battens (planed 27x44)"),
+    ("Screen", "10 mm", "Solar/rain screen sheet thickness (same sheet as inner skins)"),
+    ("DividerThk", "15 mm", "Removable divider plywood (15 mm offcut)"),
     ("DividerGap", "5 mm", "Divider clearance to walls and lid [guess]"),
     ("PassWidth", "120 mm", "Divider pass-through width (WEL-04 guess)"),
     ("PassHeight", "120 mm", "Divider pass-through height (WEL-04 guess)"),
+    ("PassOffset", "40 mm", "Divider front leg: solid width kept in front of the pass-through, so the divider stands in its front guides from the floor"),
+    ("GuideW", "30 mm", "Divider guide strip width (15 mm plywood strips, two per wall, floor to top)"),
+    ("GuideT", "15 mm", "Divider guide strip thickness = slot depth"),
+    ("SlotPlay", "1.5 mm", "Clearance each side of the divider in its slot"),
     ("OpenAngle", "0 deg", "Roof opening angle, 0 = closed, checked to 110 deg"),
     ("MirrorSide", "0", "0 = side opening left + front opening right; 1 = mirrored"),
     # derived
@@ -82,13 +87,13 @@ COLORS = {
 # BOM category per role: (material, stock)
 STOCK = {
     "outer": ("Plywood exterior (CTBX) 15 mm", "sheet 2500x1220x15"),
-    "inner": ("Plywood exterior (CTBX) 9 mm", "sheet 2500x1220x9"),
-    "batten": ("Pine batten planed 40x40, treated class 3 [guess]", "batten 2400 mm"),
-    "insulation": ("XPS board 40 mm [guess]", "board 1250x600x40"),
-    "leg": ("Pine post 70x70, treated class 4 [guess]", "post 2400 mm"),
-    "screen": ("Plywood CTBX 9 mm + light roofing membrane [guess]", "sheet 2500x1220x9"),
-    "spacer": ("Pine batten planed 25x40 [guess]", "batten 2400 mm"),
-    "divider": ("Plywood CTBX 12 mm [guess]", "sheet 2500x1220x12"),
+    "inner": ("Plywood exterior (CTBX) 10 mm", "sheet 2500x1220x10"),
+    "batten": ("Softwood batten planed 44x44", "batten 2400 mm"),
+    "insulation": ("XPS board 40 mm (in 44 mm core)", "board 1250x600x40"),
+    "leg": ("Post 70x70, treated class 4", "post 2400 mm"),
+    "screen": ("Plywood exterior (CTBX) 10 mm, painted light colour", "sheet 2500x1220x10"),
+    "spacer": ("Softwood batten planed 27x44", "batten 2400 mm"),
+    "divider": ("Plywood exterior (CTBX) 15 mm", "sheet 2500x1220x15"),
 }
 
 doc = App.newDocument("C1")
@@ -208,6 +213,7 @@ ABOVE0 = _slanted("CutAboveRoof", "0 mm", True)
 ABOVE_TB = _slanted("CutAboveTopBand", "TopBand", True)
 BELOW_TB = _slanted("CutBelowTopBand", "TopBand", False)
 ABOVE_DIV = _slanted("CutAboveDivider", "DividerGap", True)
+ABOVE_GUIDE = _slanted("CutAboveGuide", "DividerGap + 20 mm", True)
 
 FRONT_OPEN = box("OpeningFront", "FrontEntryX", "-10 mm", "EntryZ", "EntryWidth", "Wall + 20 mm", "EntryHeight", hidden=True)
 SIDE_OPEN = box("OpeningSide", "SideWallX - 10 mm", "SideEntryY", "EntryZ", "Wall + 20 mm", "EntryWidth", "EntryHeight", hidden=True)
@@ -330,11 +336,18 @@ for n, x, y in (("FL", "0 mm", "0 mm"), ("FR", "Width - Leg", "0 mm"), ("RL", "0
     part(box(f"Leg{n}", x, y, "0 mm", "Leg", "Leg", G), "leg", "Legs", f"Leg {n}", g)
 
 # ---------------------------------------------------------------- divider
-g = grp("Divider", "Removable divider (optional)", ROOT)
+# Removable divider standing on the floor between two pairs of guide strips
+# (front and rear wall inner faces, floor to near the roof). The pass-through is
+# an opening near the front, so the divider keeps a solid front leg in its guides.
+g = grp("Divider", "Removable divider (optional) and its guides", ROOT)
 raw = box("DividerRaw", "Width / 2 - DividerThk / 2", "Wall + DividerGap", "FloorTop", "DividerThk", "ClearDepth - 2 * DividerGap", TALL, hidden=True)
 raw = cut("DividerTop", raw, ABOVE_DIV, hidden=True)
-pas = box("DividerPass", "Width / 2 - DividerThk", "Wall", "FloorTop - 1 mm", "2 * DividerThk", "DividerGap + PassWidth", "PassHeight + 1 mm", hidden=True)
+pas = box("DividerPass", "Width / 2 - DividerThk", "Wall + DividerGap + PassOffset", "FloorTop - 1 mm", "2 * DividerThk", "PassWidth", "PassHeight + 1 mm", hidden=True)
 part(cut("DividerPanel", raw, pas), "divider", "Divider", "Divider panel", g)
+for end, y in (("front", "Wall"), ("rear", "Depth - Wall - GuideT")):
+    for side, x in (("L", "Width / 2 - DividerThk / 2 - SlotPlay - GuideW"), ("R", "Width / 2 + DividerThk / 2 + SlotPlay")):
+        graw = box(f"Guide{end}{side}Raw", x, y, "FloorTop", "GuideW", "GuideT", TALL, hidden=True)
+        part(cut(f"Guide{end.capitalize()}{side}", graw, ABOVE_GUIDE), "divider", "Divider", f"Divider guide {end} {side}", g)
 
 # ---------------------------------------------------------------- lid (sandwich) + screen, hinged
 HINGE = ("placement(vector(0 mm; HingeY; HingeZ); rotation(vector(1; 0; 0); -OpenAngle))"

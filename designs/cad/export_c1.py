@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Export C1.FCStd: STEP, parameters CSV, BOM + cut list CSV, PDF drawings, DXF panel layouts.
-Run: freecadcmd -c "exec(open('designs/cad/export_c1.py').read())"   (needs matplotlib, ezdxf)
+"""Export C1.FCStd: STEP, parameters, BOM + cut list (.xlsx), PDF drawings, DXF panel layouts.
+Run: freecadcmd -c "exec(open('designs/cad/export_c1.py').read())"   (needs matplotlib, ezdxf, openpyxl)
 """
-import csv, math, os, collections
+import math, os, sys, collections
 import FreeCAD as App, Part, TechDraw, Import
 import matplotlib
 matplotlib.use("Agg")
@@ -13,6 +13,8 @@ import ezdxf
 
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "designs", "cad")
 EXP = os.path.join(HERE, "exports")
+sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
+from sheets import write_rows  # noqa: E402
 os.makedirs(os.path.join(EXP, "dxf"), exist_ok=True)
 doc = App.openDocument(os.path.join(HERE, "C1.FCStd"))
 P = doc.getObject("Parameters")
@@ -32,13 +34,12 @@ FACE = {"outer": "#cc9961", "inner": "#eed6a8", "batten": "#a87545", "insulation
 
 # ------------------------------------------------------------------ STEP + parameters
 Import.export(parts, os.path.join(EXP, "C1.step"))
-with open(os.path.join(EXP, "parameters.csv"), "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["parameter", "value", "meaning"])
-    r = 2
-    while P.getContents(f"A{r}"):
-        w.writerow([P.getContents(f"A{r}"), str(P.get(f"B{r}")), P.getContents(f"C{r}")])
-        r += 1
+prows, r = [], 2
+while P.getContents(f"A{r}"):
+    prows.append([P.getContents(f"A{r}"), str(P.get(f"B{r}")), P.getContents(f"C{r}")])
+    r += 1
+write_rows(os.path.join(EXP, "parameters.xlsx"), ["parameter", "value", "meaning"], prows, title="Parameters",
+           text=("value",), wrap=("meaning",))
 
 # ------------------------------------------------------------------ panel frames
 LID_PL = App.Placement(App.Vector(-v("SideOverhang"), v("LidY0"), v("LidZ0")), App.Rotation(App.Vector(1, 0, 0), PITCH))
@@ -141,37 +142,36 @@ order = list(PANELS)
 rows.sort(key=lambda r: (order.index(r["panel"]), ["outer", "batten", "insulation", "inner", "spacer", "screen", "divider", "leg"].index(r["role"]), r["part"]))
 for i, r in enumerate(rows, 1):
     r["id"] = f"P{i:02d}"
-with open(os.path.join(EXP, "cutlist.csv"), "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["id", "panel", "part", "material", "thickness_mm", "length_mm", "width_mm", "cut_note"])
-    for r in rows:
-        w.writerow([r["id"], r["panel"], r["part"], r["material"], r["t"], r["L"], r["W"], r["note"]])
+write_rows(os.path.join(EXP, "cutlist.xlsx"),
+           ["id", "panel", "part", "material", "thickness_mm", "length_mm", "width_mm", "cut_note"],
+           [[r["id"], r["panel"], r["part"], r["material"], r["t"], r["L"], r["W"], r["note"]] for r in rows],
+           title="Cut list")
 agg = collections.OrderedDict()
 for r in rows:
     a = agg.setdefault(r["material"], dict(stock=r["stock"], n=0, lin=0.0, area=0.0, role=r["role"]))
     a["n"] += 1; a["lin"] += r["L"]; a["area"] += r["area"]
-with open(os.path.join(EXP, "bom.csv"), "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["item", "material", "stock", "pieces", "net_quantity", "unit", "estimated_stock_qty_with_15pct_waste"])
-    for i, (m, a) in enumerate(agg.items(), 1):
-        if a["role"] in ("batten", "spacer", "leg"):
-            q, unit = a["lin"] / 1000, "m"
-            est = math.ceil(q * 1.15 / 2.4)
-            est = f"{est} x 2.4 m"
-        else:
-            q, unit = a["area"] / 1e6, "m2"
-            sheet_area = 2.5 * 1.22 if "sheet" in a["stock"] else 1.25 * 0.6
-            est = f"{math.ceil(q * 1.15 / sheet_area)} x {a['stock']}"
-        w.writerow([i, m, a["stock"], a["n"], round(q, 2), unit, est])
-    for i, (m, s, u) in enumerate((
-            ("Screws stainless A2 5x90 (corner and floor joints through wood) [guess]", "box", "~60"),
-            ("Screws stainless A2 4x30 (skins to battens) [guess]", "box", "~250"),
-            ("Exterior PU wood glue D4 [guess]", "bottle 750 g", "1"),
-            ("EPDM gasket, lid rim [guess]", "roll", "~2.6 m"),
-            ("Stainless hinges, 2-3 pcs + positive stay + latch (to select, MNT-01)", "set", "1"),
-            ("Clear flexible PVC strip curtain (not modelled)", "m", "~1"),
-    ), len(agg) + 1):
-        w.writerow([i, m, s, "", u, "", ""])
+bom = []
+for i, (m, a) in enumerate(agg.items(), 1):
+    if a["role"] in ("batten", "spacer", "leg"):
+        q, unit = a["lin"] / 1000, "m"
+        est = f"{math.ceil(q * 1.15 / 2.4)} x 2.4 m"
+    else:
+        q, unit = a["area"] / 1e6, "m2"
+        sheet_area = 2.5 * 1.22 if "sheet" in a["stock"] else 1.25 * 0.6
+        est = f"{math.ceil(q * 1.15 / sheet_area)} x {a['stock']}"
+    bom.append([i, m, a["stock"], a["n"], round(q, 2), unit, est])
+for i, (m, s_, u) in enumerate((
+        ("Screws stainless A2 6x100 (corner and floor joints through wood; tip stays in the 44 mm batten)", "box", "~40"),
+        ("Screws stainless A2 4x30 (skins to battens)", "box", "~300"),
+        ("Exterior PU wood glue D4", "bottle 750 g", "1"),
+        ("EPDM gasket, lid rim [guess]", "roll", "~2.6 m"),
+        ("Hinges, stop chains, latches, leg brackets: see prototype/p1 shopping list", "set", "1"),
+        ("Clear flexible PVC strip curtain (not modelled)", "m", "~1"),
+), len(agg) + 1):
+    bom.append([i, m, s_, "", u, "", ""])
+write_rows(os.path.join(EXP, "bom.xlsx"),
+           ["item", "material", "stock", "pieces", "net_quantity", "unit", "estimated_stock_qty_with_15pct_waste"],
+           bom, title="BOM")
 
 # ------------------------------------------------------------------ drawing helpers
 A3 = (16.54, 11.69)
@@ -181,7 +181,7 @@ def frame(fig, title, sheet_no, n_sheets):
     fig.text(0.015, 0.975, title, fontsize=13, weight="bold", va="top")
     fig.text(0.985, 0.975, f"OpenCatShelter C1 - method 1 sealed sandwich panels | sheet {sheet_no}/{n_sheets}",
              fontsize=8, ha="right", va="top")
-    fig.text(0.985, 0.012, "All dimensions in mm. Generated from C1.FCStd by export_c1.py. Values marked [guess] in parameters.csv are unconfirmed. Not for fabrication before prototype review.",
+    fig.text(0.985, 0.012, "All dimensions in mm. Generated from C1.FCStd by export_c1.py. Values marked [guess] in parameters.xlsx are unconfirmed. Not for fabrication before prototype review.",
              fontsize=7, ha="right", color="#555")
 
 

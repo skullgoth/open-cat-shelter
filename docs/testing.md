@@ -1,18 +1,26 @@
-# Prototype verification plan
+# Checking a module
 
-Draft: procedures and acceptance values must be finalized with each design revision. No live animal is to be used as a test instrument. Perform structural, environmental, and optional powered tests without animals before deployment.
+A shelter for stray cats, not a lab product: checks are common sense, done by eye and by hand. No cat is used as a test instrument.
 
-| Test | Record | Initial pass condition / next step |
-| --- | --- | --- |
-| Exit access | Clear opening, layout, bedding and flap behaviour | Both exits clearly usable independently; no snagging, locking, pinch or obstructed escape. |
-| Physical inspection | Fasteners, sharp edges, insulation, stability, roof hold-open | No accessible hazards; maintenance lid safely retained; no tipping or unintended closing. |
-| Rain/drainage | Weather exposure, seams, floor and straw moisture | No water entry into the sleeping area; discharge clear of exits and shed/fence. |
-| Cleaning | Time, tools, removable components, drying | Owner can access all sleeping surfaces, remove bedding and liner, clean and refit without structural dismantling. |
-| Passive thermal | Continuous timestamped indoor/outdoor °C and relative humidity | Compare under shade and representative weather; investigate overheating, moisture and cold spots. Define numerical acceptance criteria before build-ready status. |
-| Ventilation | Observations, condensation, airflow configuration | No persistent condensation; both exits remain clear; evaluate seasonal settings under differing weather. |
-| Heating (optional) | Model, rating, placement instructions, independent protections, temperatures, disconnected behaviour | Follow product instructions; no accessible hot surfaces/cables or blocked escape; demonstrate unheated retreat and passive operation with power disconnected. Do not deploy before review and instrumented testing. |
-| Monitoring (optional) | Focus, IR reflections, signal, condensation, cable protection | Usable image without disturbing light/sound or compromising exits and cleaning. |
-| Printing (optional) | Material, dimensions, retention, finish, environmental exposure | No exposed sharp edges or damaged/detached pieces; base remains functional without parts. |
-| Seasonal follow-up | Date, weather, inspection, bedding, damage | Schedule frequent visual checks and changes as needed; report failures and retire unsafe modules. |
+## Before the first cat
 
-Store test metadata with revision, configuration, climate and installation context. Do not publish identifiable people, addresses or private camera footage. Report both failed and passed tests. Thermal results do not establish clinical safety or guarantee comfort for every cat.
+- **Insulation hidden:** no foam visible anywhere, inside or outside, lid open or closed.
+- **Both exits clear:** both openings free, flaps swing both ways, nothing latches or jams.
+- **Nothing sharp:** no splinter, screw tip, proud screw head or sharp corner inside or around the openings.
+- **Lid works:** opens, stays open by itself, closes and stays closed.
+- **Stable:** does not rock or tip when pushed at the top.
+- **Dry after rain:** after the first real rain, inside and straw are dry.
+
+The prototype version, ready to tick: [prototype/p1/checks.md](../prototype/p1/checks.md).
+
+## In use
+
+Look at it now and then: straw dry and clean, exits clear, no damage. Change wet straw. Repair or retire a damaged module.
+
+## Optional add-ons
+
+Heating, camera or printed parts: follow the product's instructions, keep both exits clear, no reachable cable or hot surface, and the shelter must still work with the power off.
+
+## Sharing what you found
+
+Open an issue: what you built (revision, exit side), where (climate only), what worked, what did not. Photos welcome, no people, no addresses.

@@ -49,13 +49,13 @@ Gate: **D** = design review (CAD/docs), **P** = unoccupied prototype test. No li
 | DOC-03 | D | Four configuration views (camera ±, baffle ±) rendered from the same CAD model, labeled "CAD render" vs "concept image", base layout shown, both exits visible. |
 
 
-Optional modules (HEAT, MON, PRINT) follow [testing.md](testing.md); numeric thresholds are deferred until a product is chosen.
+Optional modules (HEAT, MON, PRINT) follow the common-sense rules in [testing.md](testing.md).
 
 ## CAD source format
 
 **FreeCAD native `.FCStd`, parametric via a Spreadsheet of named parameters, current stable FreeCAD 26.3 (Dec 2026); record the exact version in the repo.**
 
-Publish alongside each revision: STEP (`.step`) for interoperability, PDF + DXF drawings (TechDraw), CSV cut list/BOM.
+Publish alongside each revision: STEP (`.step`) for interoperability, PDF + DXF drawings (TechDraw), Excel (.xlsx) cut list/BOM.
 
 Why:
 - Open source, free, cross-platform: matches CERN-OHL-S "preferred form for modification".
@@ -66,7 +66,7 @@ Rejected:
 - Onshape/Fusion: proprietary, account-bound source.
 - OpenSCAD / CadQuery / build123d: diff-friendly text, but no proper drawings, and higher barrier for woodworker contributors. Could be reconsidered if Git diffing matters more than drawings.
 
-Mitigations for FreeCAD's binary format: one file per assembly level, parameters also exported as CSV for reviewable diffs, STEP committed for each revision.
+Mitigations for FreeCAD's binary format: one file per assembly level, parameters also exported as an Excel table (.xlsx), readable without FreeCAD, STEP committed for each revision.
 
 ## Provisional dimensions (not released for fabrication)
 
@@ -105,4 +105,4 @@ Candidate accessories: camera bracket, removable ventilation grille, cable guide
 - Safe holding mechanism and weather seal for the maintenance opening.
 - Clear opening sizes, mirror layout, optional baffle and seasonal vent details.
 - Material availability and verified retail stock.
-- Heating module choice and manufacturer-specific requirements; acceptance thresholds for thermal monitoring.
+- Heating module choice and manufacturer-specific requirements.

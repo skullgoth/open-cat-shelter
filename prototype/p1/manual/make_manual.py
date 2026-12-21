@@ -1,0 +1,583 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+"""Picture assembly manual for prototype P1, drawn from the CAD model.
+
+Run from the repository root (FreeCAD 26.3 with matplotlib):
+    freecadcmd -c "exec(open('prototype/p1/manual/make_manual.py').read())"
+Writes prototype/p1/manual/assembly-manual.pdf (and page previews in manual/png/, not versioned).
+
+Every view is an orthographic line drawing of the real CAD solids: parts added in
+a step are drawn bold and pulled out along their assembly direction, parts already
+in place are grey. Prototype hardware that is not in the CAD yet (packer, hinges,
+brackets, flaps, liner) is drawn from the build-guide dimensions.
+"""
+import math
+import os
+import sys
+
+import numpy as np
+import FreeCAD as App
+import Part
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
+from matplotlib.collections import LineCollection, PolyCollection  # noqa: E402
+from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
+
+ROOT = os.path.join(os.getcwd())
+CAD = os.path.join(ROOT, "designs", "cad", "C1.FCStd")
+OUT = os.path.join(ROOT, "prototype", "p1", "manual")
+V = App.Vector
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from sheets import read_rows  # noqa: E402
+
+doc = App.openDocument(CAD)
+P = doc.getObject("Parameters")
+
+
+def par(alias):
+    q = P.get(alias)
+    return float(q.Value) if hasattr(q, "Value") else float(q)
+
+
+W, D, WALL = par("Width"), par("Depth"), par("Wall")
+OS, CORE, IS = par("OuterSkin"), par("Core"), par("InnerSkin")
+G = par("GroundClearance")
+
+# ------------------------------------------------------------------ part ids from the cut list
+cut = read_rows(os.path.join(ROOT, "designs", "cad", "exports", "cutlist.xlsx"))
+ids_by_label = {}
+for r in cut:
+    base = r["part"].split(" (")[0] if "insulation (" in r["part"] else r["part"]
+    ids_by_label.setdefault(base, []).append(r["id"])
+
+
+def pid(label):
+    ids = ids_by_label.get(label, [])
+    if len(ids) > 1:
+        return f"{ids[0]}–{ids[-1][1:]}"
+    return ids[0] if ids else ""
+
+
+SOLIDS = {o.Label: o for o in doc.Objects if hasattr(o, "BomRole") and o.Visibility}
+
+
+def S(label):
+    return SOLIDS[label].Shape.copy()
+
+
+def panel(name):
+    return [l for l, o in SOLIDS.items() if o.BomPanel == name]
+
+
+def role(label):
+    return SOLIDS[label].BomRole if label in SOLIDS else "extra"
+
+
+# ------------------------------------------------------------------ projection and drawing
+class View:
+    def __init__(self, az=-35.0, el=28.0):
+        a, e = math.radians(az), math.radians(el)
+        cam = V(math.cos(e) * math.sin(a), -math.cos(e) * math.cos(a), math.sin(e))
+        self.c = cam * -1  # looks into the scene
+        self.c.normalize()
+        sx = self.c.cross(V(0, 0, 1))
+        sx.normalize()
+        self.sx = sx
+        self.sy = sx.cross(self.c)
+
+    def p(self, v):
+        return (v.dot(self.sx), v.dot(self.sy))
+
+    def depth(self, v):
+        return v.dot(self.c)
+
+
+INK, GREY = "#111111", "#a8a8a8"
+FILL = {"insulation": (0.84, 0.93, 1.0), "extra": (0.99, 0.93, 0.80), "hw": (0.82, 0.84, 0.88)}
+
+
+def shade(n, view, base=(1, 1, 1), ctx=False):
+    """Headlight from the viewer, slightly from the upper left: faces never go dark."""
+    light = view.c * -1 + view.sy * 0.6 - view.sx * 0.3
+    light.normalize()
+    k = 0.84 + 0.16 * max(0.0, n.dot(light))
+    if ctx:
+        return (0.95, 0.95, 0.95)
+    return tuple(min(1, c * k) for c in base)
+
+
+def draw_shape(ax, shape, view, kind="new", fillbase=(1, 1, 1), lw=None):
+    """Painter per face: front-facing faces of one solid, far to near, fill + outline."""
+    items = []
+    for f in shape.Faces:
+        try:
+            u0, u1, v0, v1 = f.ParameterRange
+            n = f.normalAt((u0 + u1) / 2, (v0 + v1) / 2)
+        except Exception:
+            continue
+        if n.dot(view.c) > -1e-6:
+            continue
+        verts, tris = f.tessellate(1.0)
+        if not tris:
+            continue
+        polys = [[view.p(verts[i]) for i in t] for t in tris]
+        edges = [[view.p(q) for q in e.discretize(Deflection=0.5)] for e in f.Edges]
+        d = sum(view.depth(q) for q in verts) / len(verts)
+        items.append((d, polys, edges, n))
+    items.sort(key=lambda t: -t[0])
+    ctx = kind == "ctx"
+    for _, polys, edges, n in items:
+        col = shade(n, view, fillbase, ctx)
+        ax.add_collection(PolyCollection(polys, facecolors=[col], edgecolors=[col], linewidths=0.4, zorder=next(Z)))
+        ax.add_collection(LineCollection(edges, colors=GREY if ctx else INK,
+                                         linewidths=lw or (0.4 if ctx else 0.9), zorder=next(Z), capstyle="round"))
+
+
+class Counter:
+    def __init__(self):
+        self.n = 0
+
+    def __next__(self):
+        self.n += 1
+        return self.n
+
+
+Z = Counter()
+
+
+def center(shape):
+    b = shape.BoundBox
+    return V((b.XMin + b.XMax) / 2, (b.YMin + b.YMax) / 2, (b.ZMin + b.ZMax) / 2)
+
+
+RES = 1900  # raster width in pixels
+
+
+def render(ax, view, objs):
+    """Z-buffer line art. objs: [(shape, kind, base_rgb)]. Lines where part, face plane or depth changes."""
+    tris = []  # (u0,v0,d0,u1,v1,d1,u2,v2,d2, obj, face, r,g,b)
+    fid = 0
+    for oi, (shape, kind, base) in enumerate(objs):
+        for f in shape.Faces:
+            try:
+                u0, u1, v0, v1 = f.ParameterRange
+                n = f.normalAt((u0 + u1) / 2, (v0 + v1) / 2)
+            except Exception:
+                continue
+            if n.dot(view.c) > 1e-6:
+                continue
+            verts, tt = f.tessellate(0.5)
+            col = shade(n, view, base, kind == "ctx")
+            fid += 1
+            pv = [(view.p(q)[0], view.p(q)[1], view.depth(q)) for q in verts]
+            for t in tt:
+                tris.append([*pv[t[0]], *pv[t[1]], *pv[t[2]], oi, fid, *col])
+    if not tris:
+        return
+    T = np.array(tris, dtype=float)
+    us, vs = T[:, [0, 3, 6]], T[:, [1, 4, 7]]
+    umin, umax, vmin, vmax = us.min(), us.max(), vs.min(), vs.max()
+    pad = 0.03 * max(umax - umin, vmax - vmin)
+    umin, umax, vmin, vmax = umin - pad, umax + pad, vmin - pad, vmax + pad
+    sc = RES / (umax - umin)
+    Wp, Hp = RES, int((vmax - vmin) * sc) + 1
+    zb = np.full((Hp, Wp), np.inf)
+    ob = np.full((Hp, Wp), -1, dtype=int)
+    fb = np.full((Hp, Wp), -1, dtype=int)
+    img = np.ones((Hp, Wp, 3))
+    for t in T:
+        x = (t[[0, 3, 6]] - umin) * sc
+        y = (vmax - t[[1, 4, 7]]) * sc
+        z = t[[2, 5, 8]]
+        x0, x1 = max(int(np.floor(x.min())), 0), min(int(np.ceil(x.max())), Wp - 1)
+        y0, y1 = max(int(np.floor(y.min())), 0), min(int(np.ceil(y.max())), Hp - 1)
+        if x1 < x0 or y1 < y0:
+            continue
+        den = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
+        if abs(den) < 1e-9:
+            continue
+        X, Y = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+        l0 = ((y[1] - y[2]) * (X - x[2]) + (x[2] - x[1]) * (Y - y[2])) / den
+        l1 = ((y[2] - y[0]) * (X - x[2]) + (x[0] - x[2]) * (Y - y[2])) / den
+        l2 = 1 - l0 - l1
+        m = (l0 >= -1e-3) & (l1 >= -1e-3) & (l2 >= -1e-3)
+        if not m.any():
+            continue
+        zz = l0 * z[0] + l1 * z[1] + l2 * z[2]
+        sub = zb[y0:y1 + 1, x0:x1 + 1]
+        w = m & (zz < sub - 1e-6)
+        sub[w] = zz[w]
+        ob[y0:y1 + 1, x0:x1 + 1][w] = int(t[9])
+        fb[y0:y1 + 1, x0:x1 + 1][w] = int(t[10])
+        img[y0:y1 + 1, x0:x1 + 1][w] = t[11:14]
+    # edges: object change, face change with different shade, or depth jump
+    kinds = np.array([o[1] == "new" for o in objs] + [False])
+    edge_new = np.zeros((Hp, Wp), bool)
+    edge_ctx = np.zeros((Hp, Wp), bool)
+    for dy, dx in ((0, 1), (1, 0)):
+        A = (slice(0, Hp - dy), slice(0, Wp - dx))
+        B = (slice(dy, Hp), slice(dx, Wp))
+        oa, obb = ob[A], ob[B]
+        diff = (oa != obb)
+        same = ~diff & (oa >= 0)
+        sh = np.abs(img[A] - img[B]).sum(axis=2) > 0.02
+        za, zb2 = zb[A], zb[B]
+        jump = same & np.isfinite(za) & np.isfinite(zb2) & (np.abs(za - zb2) > 4.0)
+        e = diff | (same & (fb[A] != fb[B]) & sh) | jump
+        isnew = kinds[np.where(oa >= 0, oa, -1)] | kinds[np.where(obb >= 0, obb, -1)]
+        front_new = np.where(za <= zb2, kinds[np.where(oa >= 0, oa, -1)], kinds[np.where(obb >= 0, obb, -1)])
+        edge_new[A] |= e & (front_new | (diff & isnew))
+        edge_ctx[A] |= e
+    # thicken new-part lines
+    thick = edge_new.copy()
+    thick[1:, :] |= edge_new[:-1, :]
+    thick[:, 1:] |= edge_new[:, :-1]
+    thick[1:, 1:] |= edge_new[:-1, :-1]
+    img[edge_ctx & ~thick] = (0.62, 0.62, 0.62)
+    img[thick] = (0.07, 0.07, 0.07)
+    ax.imshow(img, extent=(umin, umax, vmin, vmax), interpolation="antialiased", zorder=1)
+    ax.set_xlim(umin, umax)
+    ax.set_ylim(vmin, vmax)
+
+
+def scene(ax, view, ctx=(), new=(), offset=None, labels=True, arrows=True, extra=()):
+    """ctx: labels or shapes in place (grey). new: label | (tag, shape, rgb[, offset]) pulled by offset."""
+    offset = offset or V(0, 0, 0)
+    objs = []
+    for c in ctx:
+        objs.append((S(c) if isinstance(c, str) else c[1], "ctx", (1, 1, 1)))
+    tags = []
+    for n in new:
+        if isinstance(n, str):
+            sh, base, tag, off = S(n), FILL.get(role(n), (1, 1, 1)), pid(n), offset
+        else:
+            tag, sh, base = n[0], n[1], n[2]
+            off = n[3] if len(n) > 3 else offset
+        c0 = center(sh)
+        sh.translate(off)
+        objs.append((sh, "new", base))
+        if tag:
+            tags.append((tag, c0, center(sh)))
+    for e in extra:
+        objs.append((e[0], "new", e[1]))
+    render(ax, view, objs)
+    if arrows:
+        for tag, c0, c1 in tags:
+            if (c1 - c0).Length > 1:
+                ax.annotate("", xy=view.p(c0), xytext=view.p(c1), zorder=900,
+                            arrowprops=dict(arrowstyle="-|>", lw=0.9, ls=(0, (4, 3)), color=INK, shrinkA=0, shrinkB=0))
+    if labels:
+        for tag, c0, c1 in tags:
+            x, y = view.p(c1)
+            ax.text(x, y, tag, fontsize=7, ha="center", va="center", zorder=1000, weight="bold",
+                    bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=INK, lw=0.6))
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+
+# ------------------------------------------------------------------ pictograms
+def screw_icon(ax, x, y, length, dia, count, s=1.0):
+    """Countersunk screw seen from the side, with size and count."""
+    L = 46 * s
+    head = [(x, y + 7 * s), (x + 7 * s, y + 3 * s), (x + 7 * s, y - 3 * s), (x, y - 7 * s)]
+    ax.add_patch(Polygon(head, closed=True, fc="white", ec=INK, lw=0.9))
+    ax.add_patch(Rectangle((x + 7 * s, y - 2.5 * s), L - 9 * s, 5 * s, fc="white", ec=INK, lw=0.9))
+    ax.add_patch(Polygon([(x + L - 2 * s, y + 2.5 * s), (x + L + 4 * s, y), (x + L - 2 * s, y - 2.5 * s)], fc="white", ec=INK, lw=0.9))
+    for k in range(5):
+        xx = x + (12 + k * 7) * s
+        ax.plot([xx, xx + 3.5 * s], [y - 2.5 * s, y + 2.5 * s], color=INK, lw=0.6)
+    ax.text(x + L / 2, y - 12 * s, f"{dia} × {length}", ha="center", va="top", fontsize=8)
+    ax.text(x + L + 12 * s, y, f"×{count}", ha="left", va="center", fontsize=11, weight="bold")
+
+
+def glue_icon(ax, x, y, s=1.0):
+    ax.add_patch(FancyBboxPatch((x, y - 12 * s), 16 * s, 22 * s, boxstyle="round,pad=1", fc="white", ec=INK, lw=0.9))
+    ax.add_patch(Polygon([(x + 4 * s, y + 10 * s), (x + 8 * s, y + 20 * s), (x + 12 * s, y + 10 * s)], fc="white", ec=INK, lw=0.9))
+    ax.add_patch(Circle((x + 8 * s, y - 20 * s), 2.2 * s, fc=INK, ec=INK))
+    ax.text(x + 8 * s, y - 2 * s, "PU", ha="center", va="center", fontsize=6, weight="bold")
+
+
+def drill_icon(ax, x, y, dia, s=1.0):
+    ax.add_patch(Rectangle((x, y - 3 * s), 30 * s, 6 * s, fc="white", ec=INK, lw=0.9))
+    for k in range(4):
+        ax.plot([x + (3 + k * 7) * s, x + (7 + k * 7) * s], [y - 3 * s, y + 3 * s], color=INK, lw=0.6)
+    ax.add_patch(Polygon([(x + 30 * s, y + 3 * s), (x + 36 * s, y), (x + 30 * s, y - 3 * s)], fc="white", ec=INK, lw=0.9))
+    ax.text(x + 18 * s, y - 9 * s, f"Ø{dia}", ha="center", va="top", fontsize=8)
+
+
+def no_foam_icon(ax, x, y, s=1.0):
+    """Panel edge: wood only, foam hidden (tick)."""
+    ax.add_patch(Rectangle((x, y), 9 * s, 30 * s, fc="white", ec=INK, lw=0.9))
+    ax.add_patch(Rectangle((x + 9 * s, y), 18 * s, 30 * s, fc=FILL["insulation"], ec=INK, lw=0.9))
+    ax.add_patch(Rectangle((x + 27 * s, y), 6 * s, 30 * s, fc="white", ec=INK, lw=0.9))
+    ax.add_patch(Rectangle((x, y + 30 * s), 33 * s, 8 * s, fc=(0.93, 0.85, 0.70), ec=INK, lw=0.9))
+    ax.add_patch(Circle((x + 48 * s, y + 20 * s), 10 * s, fc="white", ec="#1b7f2a", lw=1.6))
+    ax.plot([x + 43 * s, x + 47 * s, x + 54 * s], [y + 20 * s, y + 15 * s, y + 26 * s], color="#1b7f2a", lw=2)
+
+
+def page(pdf, n, title_ids, draw, side=None, note=None):
+    fig = plt.figure(figsize=(11.69, 8.27))
+    fig.text(0.035, 0.93, str(n) if n else "", fontsize=40, weight="bold", va="center")
+    if title_ids:
+        fig.text(0.10, 0.93, title_ids, fontsize=11, va="center", color="#333333")
+    fig.text(0.965, 0.03, "OpenCatShelter C1 r1.1 · P1", fontsize=7, ha="right", color="#777777")
+    ax = fig.add_axes((0.03, 0.05, 0.70 if side else 0.94, 0.82))
+    draw(ax)
+    if side:
+        sax = fig.add_axes((0.75, 0.08, 0.22, 0.78))
+        sax.set_xlim(0, 120)
+        sax.set_ylim(0, 300)
+        sax.axis("off")
+        sax.add_patch(Rectangle((0, 0), 120, 300, fill=False, ec="#cccccc", lw=0.8))
+        side(sax)
+    if note:
+        fig.text(0.035, 0.07, note, fontsize=9, va="bottom", color="#222222")
+    pdf.savefig(fig)
+    fig.savefig(os.path.join(OUT, "png", f"page-{pdf.get_pagecount():02d}.png"), dpi=110)
+    plt.close(fig)
+
+
+def hw_list(*rows):
+    """Side box rows: ('screw', len, dia, n) | ('glue',) | ('drill', dia) | ('foam',) | ('text', str)."""
+    def f(ax):
+        y = 280
+        for r in rows:
+            if r[0] == "screw":
+                screw_icon(ax, 10, y - 8, r[1], r[2], r[3], s=1.0)
+                y -= 42
+            elif r[0] == "glue":
+                glue_icon(ax, 14, y - 20)
+                y -= 52
+            elif r[0] == "drill":
+                drill_icon(ax, 10, y - 8, r[1])
+                y -= 34
+            elif r[0] == "foam":
+                no_foam_icon(ax, 10, y - 45)
+                y -= 58
+            elif r[0] == "chain":
+                from matplotlib.patches import Ellipse
+                for k in range(5):
+                    ax.add_patch(Ellipse((16 + k * 9, y - 8), 12, 6 if k % 2 == 0 else 3, fill=False, ec=INK, lw=1))
+                ax.text(70, y - 8, r[1], fontsize=11, weight="bold", va="center")
+                y -= 30
+            elif r[0] == "text":
+                ax.text(8, y - 6, r[1], fontsize=9, va="top")
+                y -= 14 * (r[1].count("\n") + 1) + 8
+    return f
+
+
+class _Shift:
+    """Axes proxy that moves every y coordinate down by dy (to stack a hw_list under a sketch)."""
+    def __init__(self, ax, dy):
+        self.ax, self.dy = ax, dy
+
+    def text(self, x, y, *a, **k):
+        return self.ax.text(x, y + self.dy, *a, **k)
+
+    def plot(self, xs, ys, *a, **k):
+        return self.ax.plot(xs, [v + self.dy for v in ys], *a, **k)
+
+    def add_patch(self, p):
+        p.set_transform(matplotlib.transforms.Affine2D().translate(0, self.dy) + self.ax.transData)
+        return self.ax.add_patch(p)
+
+
+def box(x, y, z, dx, dy, dz):
+    return Part.makeBox(dx, dy, dz, V(x, y, z))
+
+
+# ------------------------------------------------------------------ assemblies
+FRONT, REAR, LEFT, RIGHT = panel("Front wall"), panel("Rear wall"), panel("Left wall"), panel("Right wall")
+SIDEFR = panel("Side opening framing")
+LEFT = LEFT + SIDEFR
+FLOOR, LEGS, LID, SCREEN, DIV = panel("Floor"), panel("Legs"), panel("Roof lid"), panel("Roof screen"), panel("Divider")
+BODY = FRONT + REAR + LEFT + RIGHT + FLOOR
+
+
+def fuse(labels):
+    return [S(l) for l in labels]
+
+
+# prototype hardware (build guide)
+REAR_TOP = SOLIDS["Rear wall - outer skin"].Shape.BoundBox.ZMax
+PACKER = box(0, D, REAR_TOP - 60, W, 15, 60)
+HINGES = [box(x - 37, D + 15, REAR_TOP - 25, 75, 2, 50) for x in (100, W / 2, W - 100)]
+xm = W / 2
+GUIDE_LABELS = [l for l in DIV if l.startswith("Divider guide")]
+SLOT = par("DividerThk") + 2 * par("SlotPlay")
+LINER_D = math.floor((D - 2 * WALL - 2 * par("GuideT") - 4) / 5) * 5
+LINER_W = math.floor((W - 2 * WALL - par("DividerThk") - 4) / 2 / 5) * 5
+LINERS = [box(WALL + 1, WALL + par("GuideT") + 2, par("FloorTop"), LINER_W, LINER_D, 4),
+          box(W - WALL - 1 - LINER_W, WALL + par("GuideT") + 2, par("FloorTop"), LINER_W, LINER_D, 4)]
+
+
+def bracket(xc, yc, sx, sy):
+    """L bracket under the floor at a leg's inner faces."""
+    t = 3
+    return [box(xc, yc, G - 40, t if sx else 40, 40 if sx else t, 40),
+            box(xc, yc, G - t, 40 if sx else 40, 40, t)]
+
+
+BRACKETS = []
+for (lx, ly) in ((70, 15), (15, 70), (W - 70 - 3, 15), (W - 55, 70), (70, D - 55), (15, D - 70 - 3), (W - 73, D - 55), (W - 55, D - 73)):
+    BRACKETS.append(box(lx, ly, G - 40, 3 if lx in (70, W - 73) else 40, 40 if lx in (70, W - 73) else 3, 40))
+
+FE = SOLIDS["Front wall - outer skin"].Shape.BoundBox
+FX = par("FrontEntryX")
+EZ, EH, EW = par("EntryZ"), par("EntryHeight"), par("EntryWidth")
+SY = par("SideEntryY")
+FLAPS_F = [box(FX + i * 45, -4, EZ + 10, 60, 2, EH + 20) for i in range(3)]
+CLAMP_F = box(FX, -19, EZ + EH + 5, 200 - 50, 15, 30)
+FLAPS_S = [box(-4, SY + i * 45, EZ + 10, 2, 60, EH + 20) for i in range(3)]
+CLAMP_S = box(-19, SY, EZ + EH + 5, 15, 150, 30)
+GASKET = []
+for lab in ("Front wall - outer skin", "Rear wall - outer skin", "Left wall - outer skin", "Right wall - outer skin"):
+    sk = S(lab)
+    top = max((f for f in sk.Faces if f.normalAt(*f.ParameterRange[::2]).z > 0.5), key=lambda f: f.CenterOfMass.z)
+    GASKET.append(top.extrude(V(0, 0, 6)))
+
+# ------------------------------------------------------------------ pages
+os.makedirs(os.path.join(OUT, "png"), exist_ok=True)
+for f in os.listdir(os.path.join(OUT, "png")):
+    if f.startswith("page-") and f.endswith(".png"):
+        os.remove(os.path.join(OUT, "png", f))
+
+VIEW = View(-35, 26)
+VIEW_BACK = View(145, 24)
+VIEW_LOW = View(-35, -18)
+VIEW_IN = View(150, 30)
+
+with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
+    # cover
+    def cover(ax):
+        scene(ax, VIEW, ctx=[], new=BODY + LEGS + LID + SCREEN, labels=False, arrows=False)
+    page(pdf, None, "OpenCatShelter  C1 r1.1  ·  P1", cover)
+
+    # 1 panel build, shown on the front wall
+    batt = [l for l in FRONT if role(l) == "batten"]
+    def s1(ax):
+        scene(ax, VIEW_IN, ctx=["Front wall - outer skin"], new=batt, offset=V(0, 160, 0))
+    page(pdf, 1, f"{pid('Front wall - outer skin')} + {len(batt)} × 44×44", s1,
+         side=hw_list(("glue",), ("drill", 3), ("screw", 30, 4, "≈20"), ("text", "↔ 150")))
+
+    def s2(ax):
+        scene(ax, VIEW_IN, ctx=["Front wall - outer skin"] + batt, new=["Front wall - insulation"], offset=V(0, 160, 0))
+    page(pdf, 2, f"XPS 40  {pid('Front wall - insulation')}", s2, side=hw_list(("text", "40 + 4 = 44"), ("glue",)))
+
+    def s3(ax):
+        scene(ax, VIEW_IN, ctx=["Front wall - outer skin", "Front wall - insulation"] + batt, new=["Front wall - inner skin"], offset=V(0, 160, 0))
+    page(pdf, 3, pid("Front wall - inner skin"), s3,
+         side=hw_list(("glue",), ("screw", 30, 4, "≈20"), ("foam",)))
+
+    # 4 the six panels
+    def s4(ax):
+        sh = []
+        offs = {"Front wall": V(0, -350, 0), "Rear wall": V(0, 350, 0), "Left wall": V(-350, 0, 0),
+                "Right wall": V(350, 0, 0), "Floor": V(0, 0, -250), "Roof lid": V(0, 0, 350)}
+        for name, labels in (("Front wall", FRONT), ("Rear wall", REAR), ("Left wall", LEFT), ("Right wall", RIGHT),
+                             ("Floor", FLOOR), ("Roof lid", LID)):
+            for l in labels:
+                s = S(l)
+                s.translate(offs[name])
+                sh.append((pid(l) if role(l) == "outer" else "", s, FILL.get(role(l), (1, 1, 1)), V(0, 0, 0)))
+        scene(ax, VIEW, new=sh, arrows=False)
+    page(pdf, 4, "× 6", s4, side=hw_list(("foam",)))
+
+    # 5 rear wall + floor
+    def s5(ax):
+        scene(ax, VIEW, ctx=REAR, new=FLOOR, offset=V(0, -300, 0))
+    page(pdf, 5, f"{pid('Rear wall - outer skin')} + {pid('Floor - outer skin (underside)')}", s5,
+         side=hw_list(("drill", 4), ("screw", 100, 6, 4), ("text", "↕ 30")))
+
+    # 6 side walls
+    def s6(ax):
+        scene(ax, VIEW, ctx=REAR + FLOOR, new=[(pid("Left wall - outer skin"), S(l), FILL.get(role(l), (1, 1, 1)), V(-300, 0, 0)) if role(l) == "outer"
+                                              else ("", S(l), FILL.get(role(l), (1, 1, 1)), V(-300, 0, 0)) for l in LEFT] +
+              [(pid("Right wall - outer skin"), S(l), FILL.get(role(l), (1, 1, 1)), V(300, 0, 0)) if role(l) == "outer"
+               else ("", S(l), FILL.get(role(l), (1, 1, 1)), V(300, 0, 0)) for l in RIGHT])
+    page(pdf, 6, "", s6, side=hw_list(("drill", 4), ("screw", 100, 6, "2×9"), ("screw", 50, 5, "2×5"), ("text", "↔ 22  /  37")))
+
+    # 7 front wall
+    def s7(ax):
+        scene(ax, VIEW, ctx=REAR + FLOOR + LEFT + RIGHT, new=[(pid(l) if role(l) == "outer" else "", S(l), FILL.get(role(l), (1, 1, 1)), V(0, -350, 0)) for l in FRONT])
+    page(pdf, 7, pid("Front wall - outer skin"), s7,
+         side=hw_list(("drill", 4), ("screw", 100, 6, "4+2×5"), ("screw", 50, 5, "2×5")))
+
+    # 8 legs (from below)
+    def s8(ax):
+        scene(ax, VIEW_LOW, ctx=BODY, new=[(pid(l), S(l), (0.96, 0.92, 0.85), V(0, 0, -180)) for l in LEGS] +
+              [("", b.copy(), FILL["hw"], V(0, 0, -120)) for b in BRACKETS])
+    page(pdf, 8, "70×70 × 4", s8, side=hw_list(("text", "∟ × 8"), ("screw", 40, 5, 32), ("text", "≤ 40 ↔")))
+
+    # 9 gasket + packer + hinges (from behind)
+    def s9(ax):
+        scene(ax, VIEW_BACK, ctx=BODY + LEGS,
+              new=[("X01", PACKER.copy(), FILL["extra"], V(0, 200, 0))] + [("", h.copy(), FILL["hw"], V(0, 320, 0)) for h in HINGES] +
+                  [("", g.copy(), (0.25, 0.25, 0.25), V(0, 0, 120)) for g in GASKET])
+    page(pdf, 9, "X01 + EPDM", s9, side=hw_list(("screw", 50, 5, 6), ("text", "▭ × 3"), ("screw", 25, 4, 18)))
+
+    # 10 lid
+    def s10(ax):
+        scene(ax, VIEW, ctx=BODY + LEGS, new=[(pid(l) if role(l) == "outer" else "", S(l), FILL.get(role(l), (1, 1, 1)), V(0, 0, 300)) for l in LID])
+    page(pdf, 10, pid("Lid - outer skin"), s10, side=hw_list(("text", "← 25 →  ↓ 40"), ("text", "∠ 110°"), ("chain", "× 2"), ("text", "⊓ × 2")))
+
+    # 11 screen
+    def s11(ax):
+        scene(ax, VIEW, ctx=BODY + LEGS + LID,
+              new=[(pid(l), S(l), (1, 1, 1), V(0, 0, 150)) for l in SCREEN if role(l) == "spacer"] +
+                  [(pid("Screen sheet"), S("Screen sheet"), (0.97, 0.97, 0.97), V(0, 0, 330))])
+    page(pdf, 11, f"{pid('Screen spacer L')}–{pid('Screen sheet')[1:]}", s11,
+         side=hw_list(("screw", 40, 4, 15), ("screw", 30, 4, 12)))
+
+    # 12 guides: screwed to the front and rear inner faces, standing on the floor (lid removed)
+    VIEW_TOP = View(-25, 70)
+
+    def guide_detail(ax):
+        """Top view of one slot: wall inner face, two guides, divider, dimensions."""
+        y = 255
+        ax.text(8, y + 22, "▼", fontsize=8)
+        ax.add_patch(Rectangle((5, y), 110, 10, fc=(0.93, 0.85, 0.70), ec=INK, lw=0.9))
+        gx = 60 - SLOT / 2 * 1.2
+        for x0 in (gx - 30 * 1.2, 60 + SLOT / 2 * 1.2):
+            ax.add_patch(Rectangle((x0, y - 15 * 1.2), 30 * 1.2, 15 * 1.2, fc=FILL["extra"], ec=INK, lw=1.4))
+        ax.add_patch(Rectangle((60 - 7.5 * 1.2, y - 40), 15 * 1.2, 40, fc="white", ec=GREY, lw=0.8, ls=(0, (3, 2))))
+        ax.annotate("", xy=(60 - SLOT / 2 * 1.2, y - 27), xytext=(60 + SLOT / 2 * 1.2, y - 27),
+                    arrowprops=dict(arrowstyle="<->", lw=0.7, color=INK, shrinkA=0, shrinkB=0))
+        ax.text(60, y - 50, f"{SLOT:g}", ha="center", fontsize=10, weight="bold")
+        ax.text(8, y - 70, f"30 × 15\n{par('DividerThk'):g} + 2 × {par('SlotPlay'):g}", fontsize=8, va="top")
+        hw_list(("screw", 25, 4, "4 × 3"), ("text", "↕ 0  (floor)"), ("text", f"↔ {W / 2 - WALL:g}  (side wall → slot centre)"))(_Shift(ax, -125))
+
+    def s12(ax):
+        scene(ax, VIEW_TOP, ctx=BODY,
+              new=[(pid(l) if i in (0, 2) else "", S(l), FILL["extra"], V(0, 0, 380))
+                   for i, l in enumerate(GUIDE_LABELS)])
+    gids = [pid(l) for l in GUIDE_LABELS]
+    page(pdf, 12, f"{gids[0]}–{gids[-1][1:]}  ·  15 × 30", s12, side=guide_detail,
+         note="Guide on the floor, flat against the inner skin. 3 screws each. Slot centred, 300 mm from each side wall.")
+
+    # 13 divider slides down into the slots and stands on the floor
+    def s13(ax):
+        scene(ax, VIEW_TOP, ctx=BODY + GUIDE_LABELS, new=[(pid("Divider panel"), S("Divider panel"), (1, 1, 1), V(0, 0, 450))])
+    page(pdf, 13, pid("Divider panel"), s13, side=hw_list(("text", "↓  floor"), ("text", "no screw, no glue")),
+         note="The divider is held only by the slots and rests on the floor. The 120 × 120 hole at the bottom front is the pass between the two rooms.")
+
+    # 14 floor liners
+    def s14(ax):
+        scene(ax, VIEW_TOP, ctx=BODY + DIV, new=[("", l.copy(), (0.9, 0.95, 0.9), V(0, 0, 260)) for l in LINERS])
+    page(pdf, 14, "PP", s14, side=hw_list(("text", f"{LINER_W:g} × {LINER_D:g}  × 2")))
+
+    # 15 flaps
+    def s15(ax):
+        scene(ax, VIEW, ctx=BODY + LEGS + LID + SCREEN,
+              new=[("X02", CLAMP_F.copy(), FILL["extra"], V(0, -150, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(0, -110, 0)) for f in FLAPS_F] +
+                  [("X03", CLAMP_S.copy(), FILL["extra"], V(-150, 0, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(-110, 0, 0)) for f in FLAPS_S])
+    page(pdf, 15, "X02 + X03", s15, side=hw_list(("text", "60 × 210  × 6"), ("screw", 40, 4, 6), ("text", "↕ 10")))
+
+    # 16 done
+    def s16(ax):
+        scene(ax, VIEW, ctx=[], new=BODY + LEGS + LID + SCREEN, labels=False, arrows=False)
+    page(pdf, 16, "✓", s16, side=hw_list(("foam",), ("text", "checks.md")))
+
+print("manual written:", os.path.join(OUT, "assembly-manual.pdf"))

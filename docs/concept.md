@@ -43,8 +43,8 @@ Use the following as a starting envelope, not cut dimensions.
 | Clear interior depth | 450 mm |
 | Clear interior height, front/rear | 380 / 460 mm |
 | Floor underside above ground | 200 mm |
-| Shell wall assembly, provisional | 15 + 40 + 9 = 64 mm |
-| Approximate body footprint | 728 × 578 mm |
+| Shell wall assembly, provisional | 15 + 44 + 10 = 69 mm (XPS 40 mm in a 44 mm batten frame) |
+| Approximate body footprint | 738 × 588 mm |
 | Clear passage at both entrances | 150 × 170 mm |
 | Interior entrance sill, provisional | 50–80 mm |
 | Ventilated secondary roof gap, provisional | 25–40 mm |
@@ -74,7 +74,7 @@ The front entrance stays on the right, and the opening on the left side wall sit
 
 ## Shell and thermal concept
 
-From outside to inside, an initial wall stack is exterior-grade plywood, a framed rigid insulating core and a smooth sealed liner. Candidate thicknesses are 15 / 40 / 9 mm. Enclose insulation on every face, including opening cutouts. Avoid exposed foam, sharp edges, accessible screw tips, persistent moisture and chemical finishes not suited to the application. Actual stock, timber durability, fasteners, finishes, vapour/moisture strategy and panel joinery require review.
+From outside to inside, an initial wall stack is exterior-grade plywood, a framed rigid insulating core and a smooth sealed liner. Candidate thicknesses are 15 / 44 (XPS 40) / 10 mm, matching common European stock. Enclose insulation on every face, including opening cutouts. Avoid exposed foam, sharp edges, accessible screw tips, persistent moisture and chemical finishes not suited to the application. Actual stock, timber durability, fasteners, finishes, vapour/moisture strategy and panel joinery require review.
 
 The floor is insulated beneath the accessible sleeping surface; a shallow removable washable liner or tray facilitates bedding replacement. In winter, use dry straw in the unheated version and leave both exits clear. In summer, reduce or remove insulating bedding, provide shade and maintain passive airflow. The design is not intended to cool below ambient temperature or provide guaranteed protection in severe heat.
 
