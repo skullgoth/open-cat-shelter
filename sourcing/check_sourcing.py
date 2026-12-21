@@ -1,17 +1,19 @@
-"""Check every local sourcing CSV against the generic shopping list.
+"""Check every local sourcing workbook (.xlsx) against the generic shopping list.
 
 Run from the repository root:  python3 sourcing/check_sourcing.py
 Exit code 1 if any problem is found.
 """
-import csv
 import datetime
 import glob
 import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from sheets import columns, read_rows  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILDS = {"c1-r1.1-p1": os.path.join(HERE, "..", "prototype", "p1", "shopping-list.csv")}
+BUILDS = {"c1-r1.1-p1": os.path.join(HERE, "..", "prototype", "p1", "shopping-list.xlsx")}
 COLUMNS = ["key", "qty", "store", "product", "store_ref", "url", "pack", "unit_price",
            "currency", "checked_on", "status", "notes"]
 STATUS = {"verified", "listed", "substitute", "missing"}
@@ -26,20 +28,20 @@ def err(where, msg):
 
 
 for build, generic in BUILDS.items():
-    keys = [r["key"] for r in csv.DictReader(open(generic, newline="", encoding="utf-8"))]
-    for path in sorted(glob.glob(os.path.join(HERE, "*", f"{build}.csv"))):
+    keys = [r["key"] for r in read_rows(generic)]
+    for path in sorted(glob.glob(os.path.join(HERE, "*", f"{build}.xlsx"))):
         folder = os.path.basename(os.path.dirname(path))
         where = os.path.relpath(path, os.path.join(HERE, ".."))
         if folder != "_template" and not FOLDER.match(folder):
             err(where, f"folder name '{folder}' is not language-COUNTRY, e.g. fr-FR")
         if folder != "_template" and not os.path.exists(os.path.join(os.path.dirname(path), "README.md")):
             err(where, "folder has no README.md")
-        reader = csv.DictReader(open(path, newline="", encoding="utf-8"))
-        if reader.fieldnames != COLUMNS:
+        if columns(path) != COLUMNS:
             err(where, f"columns must be exactly: {','.join(COLUMNS)}")
             continue
         seen = []
-        for n, r in enumerate(reader, 2):
+        for n, r in enumerate(read_rows(path), 2):
+            r = {k: str(v).strip() for k, v in r.items()}
             line = f"{where}:{n}"
             seen.append(r["key"])
             if r["key"] not in keys:

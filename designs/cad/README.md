@@ -33,7 +33,7 @@ Each wall, the floor and the lid are built as a sealed panel before assembly:
 | `exports/C1.step` | Neutral 3D model, closed roof |
 | `exports/C1-drawings.pdf` | General arrangement, sections, cut list, one sheet per panel |
 | `exports/dxf/*.dxf` | Panel layouts at 1:1 mm (layers outer, inner, batten, insulation, ids) |
-| `exports/bom.csv`, `exports/cutlist.csv`, `exports/parameters.csv` | Bill of materials, every part with its size, parameters |
+| `exports/bom.xlsx`, `exports/cutlist.xlsx`, `exports/parameters.xlsx` | Bill of materials, every part with its size, parameters |
 
 Regenerate (FreeCAD 26.3, `matplotlib` and `ezdxf` in its Python):
 
@@ -57,4 +57,4 @@ Expressions use spreadsheet cell addresses (`Parameters.B5`), not aliases: in Fr
 
 ## Not modelled yet
 
-Hinges, stay and latch, gasket, PVC strip curtains, divider guides, vents, drip edges, leg fixings, edge radii (WEL-02, apply at fabrication). Material choices marked [guess] in `parameters.csv` and `bom.csv` need confirmation.
+Hinges, stay and latch, gasket, PVC strip curtains, divider guides, vents, drip edges, leg fixings, edge radii (WEL-02, apply at fabrication). Material choices marked [guess] in `parameters.xlsx` and `bom.xlsx` need confirmation.

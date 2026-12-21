@@ -1,6 +1,6 @@
 # Prototype P1 — shopping list (generic)
 
-What one module needs, independent of country, store or language. Each line has a **key** (PLY15, BAT44…). The full list, with what is acceptable as a substitute, is in [shopping-list.csv](shopping-list.csv).
+What one module needs, independent of country, store or language. Each line has a **key** (PLY15, BAT44…). The full list, with what is acceptable as a substitute, is in [shopping-list.xlsx](shopping-list.xlsx) (Excel), printable as [shopping-list.pdf](shopping-list.pdf).
 
 **Where to buy it in your country:** see [sourcing/](../../sourcing/README.md). Each country/language folder maps these keys to real local products, store references, prices and currency. France: [sourcing/fr-FR](../../sourcing/fr-FR/README.md).
 

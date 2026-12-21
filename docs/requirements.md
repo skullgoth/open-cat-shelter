@@ -55,7 +55,7 @@ Optional modules (HEAT, MON, PRINT) follow [testing.md](testing.md); numeric thr
 
 **FreeCAD native `.FCStd`, parametric via a Spreadsheet of named parameters, current stable FreeCAD 26.3 (Dec 2026); record the exact version in the repo.**
 
-Publish alongside each revision: STEP (`.step`) for interoperability, PDF + DXF drawings (TechDraw), CSV cut list/BOM.
+Publish alongside each revision: STEP (`.step`) for interoperability, PDF + DXF drawings (TechDraw), Excel (.xlsx) cut list/BOM.
 
 Why:
 - Open source, free, cross-platform: matches CERN-OHL-S "preferred form for modification".
@@ -66,7 +66,7 @@ Rejected:
 - Onshape/Fusion: proprietary, account-bound source.
 - OpenSCAD / CadQuery / build123d: diff-friendly text, but no proper drawings, and higher barrier for woodworker contributors. Could be reconsidered if Git diffing matters more than drawings.
 
-Mitigations for FreeCAD's binary format: one file per assembly level, parameters also exported as CSV for reviewable diffs, STEP committed for each revision.
+Mitigations for FreeCAD's binary format: one file per assembly level, parameters also exported as an Excel table (.xlsx), readable without FreeCAD, STEP committed for each revision.
 
 ## Provisional dimensions (not released for fabrication)
 

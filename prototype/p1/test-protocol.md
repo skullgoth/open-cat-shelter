@@ -2,7 +2,7 @@
 
 Turns [docs/testing.md](../../docs/testing.md) and the P-gate acceptance criteria ([requirements.md](../../docs/requirements.md)) into practical checks for P1. Everything is done **without a cat**. A stray-cat shelter, not a house: the checks are hand, eye, hose and scale, not lab numbers.
 
-Record each test in [test-log.csv](test-log.csv): date, test, configuration (exit side, divider in/out, flaps on/off, straw yes/no), weather, result (pass / fail / note), what you saw. Photos welcome, no people or addresses. Failed tests are recorded too.
+Record each test in [test-log.xlsx](test-log.xlsx): date, test, configuration (exit side, divider in/out, flaps on/off, straw yes/no), weather, result (pass / fail / note), what you saw. Photos welcome, no people or addresses. Failed tests are recorded too.
 
 ## Order
 

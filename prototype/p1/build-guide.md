@@ -96,4 +96,4 @@ Joint screws: 6 × 100 through a whole panel into the next panel's battens; 5 ×
 
 ## Stage 9 — Record
 
-Weigh the finished module on a bathroom scale (lid closed, no straw). Record weight, actual stock sizes, every deviation and photos in [test-log.csv](test-log.csv). Then run the [test protocol](test-protocol.md).
+Weigh the finished module on a bathroom scale (lid closed, no straw). Record weight, actual stock sizes, every deviation and photos in [test-log.xlsx](test-log.xlsx). Then run the [test protocol](test-protocol.md).

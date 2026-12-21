@@ -1,6 +1,6 @@
 # Sourcing — local shopping lists by country and language
 
-The design and its [generic shopping list](../prototype/p1/shopping-list.csv) are written once, in English and millimetres. This folder maps that list to **real products in real stores**, one folder per country and language, filled in by the people who build there.
+The design and its [generic shopping list](../prototype/p1/shopping-list.xlsx) are written once, in English and millimetres. This folder maps that list to **real products in real stores**, one folder per country and language, filled in by the people who build there.
 
 | Folder | Country | Language | Currency | Status |
 | --- | --- | --- | --- | --- |
@@ -12,15 +12,15 @@ Wanted next: es-ES, fr-BE, nl-BE, de-DE, it-IT, en-GB… Open a pull request wit
 ## How it works
 
 1. Every line of the generic list has a **key** (`PLY15`, `BAT44`, `SCR6x100`…) and an **accepts** column: the range of products that still work without changing the design.
-2. A local folder has one CSV per build: `c1-r1.1-p1.csv` = concept C1, CAD revision r1.1, prototype build pack P1. It lists, for each key, a local product that falls inside the accepts range.
+2. A local folder has one Excel workbook per build: `c1-r1.1-p1.xlsx`, plus a printable `c1-r1.1-p1.pdf` made from it = concept C1, CAD revision r1.1, prototype build pack P1. It lists, for each key, a local product that falls inside the accepts range.
 3. The folder's README is written in the local language: what to ask for in store, what is hard to find, tips.
-4. [check_sourcing.py](check_sourcing.py) checks every local CSV against the generic list.
+4. [check_sourcing.py](check_sourcing.py) checks every local workbook against the generic list.
 
 ## Folder names
 
 `language-COUNTRY` ([BCP 47](https://www.rfc-editor.org/info/bcp47)): ISO 639-1 language, lower case, then ISO 3166-1 country, upper case. A country with several languages gets several folders (`fr-BE`, `nl-BE`), because product names and stores differ by language.
 
-## Columns of a local CSV
+## Columns of a local workbook
 
 | Column | Content |
 | --- | --- |

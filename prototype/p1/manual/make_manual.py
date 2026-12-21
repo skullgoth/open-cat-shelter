@@ -10,9 +10,9 @@ a step are drawn bold and pulled out along their assembly direction, parts alrea
 in place are grey. Prototype hardware that is not in the CAD yet (packer, hinges,
 brackets, flaps, liner) is drawn from the build-guide dimensions.
 """
-import csv
 import math
 import os
+import sys
 
 import numpy as np
 import FreeCAD as App
@@ -29,6 +29,8 @@ ROOT = os.path.join(os.getcwd())
 CAD = os.path.join(ROOT, "designs", "cad", "C1.FCStd")
 OUT = os.path.join(ROOT, "prototype", "p1", "manual")
 V = App.Vector
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from sheets import read_rows  # noqa: E402
 
 doc = App.openDocument(CAD)
 P = doc.getObject("Parameters")
@@ -44,7 +46,7 @@ OS, CORE, IS = par("OuterSkin"), par("Core"), par("InnerSkin")
 G = par("GroundClearance")
 
 # ------------------------------------------------------------------ part ids from the cut list
-cut = list(csv.DictReader(open(os.path.join(ROOT, "designs", "cad", "exports", "cutlist.csv"), newline="")))
+cut = read_rows(os.path.join(ROOT, "designs", "cad", "exports", "cutlist.xlsx"))
 ids_by_label = {}
 for r in cut:
     base = r["part"].split(" (")[0] if "insulation (" in r["part"] else r["part"]

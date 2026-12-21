@@ -1,9 +1,9 @@
 """Cut plan for prototype P1 (C1 r1.1, method 1).
 
-Reads designs/cad/exports/cutlist.csv, places every part on stock and writes:
+Reads designs/cad/exports/cutlist.xlsx, places every part on stock and writes:
 
   cut-plan.pdf      one page per sheet / board, one page for battens and posts
-  cut-plan.csv      every part with its stock item and position
+  cut-plan.xlsx     every part with its stock item and position
 
 Sheet goods and boards: guillotine packing (every cut runs edge to edge of the
 current piece, as a store panel saw cuts), part rotation allowed.
@@ -12,9 +12,8 @@ Every layout is checked: inside the stock, no overlap, kerf respected, every
 CAD part placed exactly once.
 
 Run from the repository root:  python3 prototype/p1/cut_plan.py
-Needs matplotlib. Works for any parameter set exported by the CAD.
+Needs matplotlib and openpyxl. Works for any parameter set exported by the CAD.
 """
-import csv
 import os
 import random
 import re
@@ -28,7 +27,9 @@ from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CUTLIST = os.path.join(HERE, "..", "..", "designs", "cad", "exports", "cutlist.csv")
+sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
+from sheets import read_rows, write_rows  # noqa: E402
+CUTLIST = os.path.join(HERE, "..", "..", "designs", "cad", "exports", "cutlist.xlsx")
 KERF = 4.0          # store panel saw / circular saw, mm
 XPS_KERF = 2.0      # knife
 BATTEN_KERF = 3.0   # mitre saw
@@ -36,7 +37,7 @@ SHEET = (2500.0, 1220.0)
 BOARD = (1250.0, 600.0)
 BAR = 2400.0
 
-rows = list(csv.DictReader(open(CUTLIST, newline="")))
+rows = [{k: str(v) for k, v in r.items()} for r in read_rows(CUTLIST)]
 
 
 def group_of(r):
@@ -219,10 +220,8 @@ with PdfPages(os.path.join(HERE, "cut-plan.pdf")) as pdf:
     pdf.savefig(fig)
     plt.close(fig)
 
-with open(os.path.join(HERE, "cut-plan.csv"), "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["stock", "id", "part", "length_mm", "width_mm", "x_mm", "y_mm"])
-    w.writerows(out)
+write_rows(os.path.join(HERE, "cut-plan.xlsx"), ["stock", "id", "part", "length_mm", "width_mm", "x_mm", "y_mm"],
+           out, title="Cut plan")
 
 for title, _, placed, _ in LAYOUTS:
     print(f"{title}: {len(placed)} parts")

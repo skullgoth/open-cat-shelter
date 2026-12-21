@@ -1,6 +1,6 @@
 # France — liste d'achats locale (fr-FR)
 
-Correspondance entre la [liste générique](../../prototype/p1/shopping-list.md) du prototype P1 et des produits vendus en France. Détail ligne par ligne, avec enseigne, référence et lien : [c1-r1.1-p1.csv](c1-r1.1-p1.csv). Monnaie : EUR.
+Correspondance entre la [liste générique](../../prototype/p1/shopping-list.md) du prototype P1 et des produits vendus en France. Détail ligne par ligne, avec enseigne, référence et lien : [c1-r1.1-p1.xlsx](c1-r1.1-p1.xlsx) (Excel), version imprimable [c1-r1.1-p1.pdf](c1-r1.1-p1.pdf). Monnaie : EUR.
 
 **État au 21/12/2026 :** 21 articles sur 28 ont un produit identifié. Leroy Merlin d'abord ; quand Leroy Merlin ne l'a pas, une autre enseigne est indiquée (Brico Dépôt, Castorama, Bricomarché, Mr Bricolage, fournisseur pro). Les 7 restants sont des articles courants (peinture, papier abrasif, dalles, paille…) ou introuvables en grande surface (grenouillère inox).
 
@@ -45,4 +45,4 @@ Le design utilise les sections qu'on trouve partout en France :
 
 ## Contribuer
 
-Meilleure référence, prix vérifié, enseigne plus pratique ? Modifier la ligne du CSV (date `checked_on` du jour), lancer `python3 sourcing/check_sourcing.py` et proposer une pull request. Règles : [sourcing/README.md](../README.md).
+Meilleure référence, prix vérifié, enseigne plus pratique ? Modifier la ligne du fichier Excel (date `checked_on` du jour), lancer `python3 sourcing/check_sourcing.py` et proposer une pull request. Règles : [sourcing/README.md](../README.md).

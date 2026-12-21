@@ -8,13 +8,13 @@ P1 is the C1 r1.1 CAD model ([designs/cad](../../designs/cad/README.md)), method
 
 | File | Use |
 | --- | --- |
-| [shopping-list.md](shopping-list.md) / [.csv](shopping-list.csv) | What to buy, generic (keys, quantities, acceptable substitutes). Local products by country: [sourcing/](../../sourcing/README.md) |
-| [cut-plan.pdf](cut-plan.pdf) / [.csv](cut-plan.csv) | Where every part comes from on each sheet, board and batten |
-| [cut_plan.py](cut_plan.py) | Regenerates the cut plan from `designs/cad/exports/cutlist.csv` and checks it |
+| [shopping-list.pdf](shopping-list.pdf) / [.xlsx](shopping-list.xlsx) / [.md](shopping-list.md) | What to buy, generic (keys, quantities, acceptable substitutes). Local products by country: [sourcing/](../../sourcing/README.md) |
+| [cut-plan.pdf](cut-plan.pdf) / [.xlsx](cut-plan.xlsx) | Where every part comes from on each sheet, board and batten |
+| [cut_plan.py](cut_plan.py) | Regenerates the cut plan from `designs/cad/exports/cutlist.xlsx` and checks it |
 | [manual/assembly-manual.pdf](manual/assembly-manual.pdf) | **Picture assembly manual**, 14 steps, almost no text (drawn from the CAD by [make_manual.py](manual/make_manual.py)) |
 | [build-guide.md](build-guide.md) | Same build in words, with every measurement and check |
 | [test-protocol.md](test-protocol.md) | Unoccupied tests T1–T10 with pass conditions |
-| [test-log.csv](test-log.csv) | Blank log to fill during tests |
+| [test-log.xlsx](test-log.xlsx) | Blank log to fill during tests |
 
 Part ids (P01–P68) are the CAD cut list ids, shown on the drawing sheets of [C1-drawings.pdf](../../designs/cad/exports/C1-drawings.pdf). X01–X03 are small prototype additions cut from offcuts.
 
