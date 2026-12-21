@@ -23,14 +23,14 @@ OUT = os.path.join(HERE, "C1.FCStd")
 
 # (alias, value, meaning). [guess] = assumption to confirm.
 PARAMETERS = (
-    ("NestWidth", "295 mm", "Nest and room width (original size, owner decision)"),
-    ("NestDepth", "450 mm", "Nest depth per room, behind the baffle (rev r2)"),
-    ("EntryDepth", "300 mm", "Entrance zone depth in front of the baffles; holds the side opening and clears the baffle guides (rev r2)"),
+    ("NestWidth", "470 mm", "Room width; >= CornerOffset + EntryWidth + BaffleGap + margin so the front opening never faces the baffle gap (rev r2)"),
+    ("NestDepth", "330 mm", "Nest depth per room, behind the baffle (rev r2: side opening moved to the corner, baffle moved forward)"),
+    ("EntryDepth", "250 mm", "Entrance zone depth in front of the baffles; holds the side opening and clears the baffle guides (rev r2)"),
     ("BaffleThk", "15 mm", "Baffle (wind-break wall) plywood"),
     ("BaffleHeight", "250 mm", "Baffle height above the floor"),
-    ("BaffleGap", "180 mm", "Passage from the entrance zone into the nest, beside the side wall (= opening width)"),
-    ("FrontHeight", "380 mm", "Inside height at front wall inner face (concept)"),
-    ("RearHeight", "460 mm", "Inside height at rear wall inner face (concept)"),
+    ("BaffleGap", "180 mm", "Passage between baffle end and divider, entrance zone to nest (= opening width)"),
+    ("FrontHeight", "400 mm", "Inside height at front wall inner face (r2: +20 so the 200 mm front opening head fits under the top batten)"),
+    ("RearHeight", "480 mm", "Inside height at rear wall inner face (r2)"),
     ("OuterSkin", "15 mm", "Outer plywood, exterior grade (concept)"),
     ("Core", "44 mm", "Core thickness = batten thickness; 44 mm = standard French planed batten 44x44 (rev r1.1)"),
     ("Insulation", "40 mm", "Insulation board inside the core (XPS 40 mm); a core thicker than the board leaves a closed air gap"),
@@ -41,7 +41,7 @@ PARAMETERS = (
     ("EntryWidth", "180 mm", "Clear opening width (r2, owner decision 180 x 200)"),
     ("EntryHeight", "200 mm", "Clear opening height (r2, owner decision)"),
     ("EntrySill", "88 mm", "Opening bottom above finished floor; r2 = 2 x Batten so the sill batten sits on the wall bottom batten (keeps straw in)"),
-    ("CornerOffset", "88 mm", "Inside corner to opening edge; min 2 x Batten so jamb studs clear the corner battens"),
+    ("CornerOffset", "88 mm", "Front opening: inside corner to opening edge; min 2 x Batten so jamb studs clear the corner battens"),
     ("FrontOverhang", "40 mm", "Lid overhang at front [guess]"),
     ("RearOverhang", "15 mm", "Lid overhang at rear [guess]"),
     ("SideOverhang", "25 mm", "Lid overhang each side [guess]"),
@@ -58,6 +58,7 @@ PARAMETERS = (
     ("GuideT", "15 mm", "Divider guide strip thickness = slot depth"),
     ("SlotPlay", "1.5 mm", "Clearance each side of the divider in its slot"),
     ("OpenAngle", "0 deg", "Roof opening angle, 0 = closed, checked to 110 deg"),
+    ("MirrorSide", "0", "0 = side opening left + front opening right; 1 = mirrored"),
     # derived
     ("Wall", "=OuterSkin + Core + InnerSkin", "Panel thickness"),
     ("ClearWidth", "=2 * NestWidth + DividerThk", "Inside width: two nests + divider"),
@@ -71,7 +72,11 @@ PARAMETERS = (
     ("RoofZ0", "=FloorTop + FrontHeight - Slope * Wall", "Lid underside plane height at y = 0 (without gasket)"),
     ("FrontTopBot", "=RoofZ0 + Slope * OuterSkin - Batten", "Underside of front wall top batten"),
     ("RearTopBot", "=RoofZ0 + Slope * (Depth - OuterSkin - Core) - Batten", "Underside of rear wall top batten"),
-    ("SideEntryY", "=Wall + CornerOffset", "Side openings (one per room, left and right walls), clear start y"),
+    ("FrontEntryX", "=Wall + CornerOffset + (1 - MirrorSide) * (ClearWidth - 2 * CornerOffset - EntryWidth)", "Front opening, clear start x"),
+    ("SideCornerOffset", "=OuterSkin + 2 * Batten - Wall", "Side opening: inside front corner to opening edge; the jamb stud then butts on the corner batten (no insulation sliver)"),
+    ("SideEntryY", "=Wall + SideCornerOffset", "Side opening, clear start y"),
+    ("SideWallX", "=MirrorSide * (Width - Wall)", "Outside x of the wall with the side opening"),
+    ("SideCoreX", "=MirrorSide * (Width - OuterSkin - Core) + (1 - MirrorSide) * OuterSkin", "Core x of the wall with the side opening"),
     ("EntryZ", "=FloorTop + EntrySill", "Opening bottom elevation"),
     ("LidY0", "=-FrontOverhang", "Lid front edge y"),
     ("LidZ0", "=RoofZ0 + Slope * LidY0 + SealGap", "Lid underside at front edge"),
@@ -217,9 +222,8 @@ BELOW_TB = _slanted("CutBelowTopBand", "TopBand", False)
 ABOVE_DIV = _slanted("CutAboveDivider", "DividerGap", True)
 ABOVE_GUIDE = _slanted("CutAboveGuide", "DividerGap + 20 mm", True)
 
-FRONT_OPEN = None  # r2: no front opening; one side opening per room, both in the entrance zone
-SIDE_OPENS = {"L": box("OpeningSideL", "-10 mm", "SideEntryY", "EntryZ", "Wall + 20 mm", "EntryWidth", "EntryHeight", hidden=True),
-              "R": box("OpeningSideR", "Width - Wall - 10 mm", "SideEntryY", "EntryZ", "Wall + 20 mm", "EntryWidth", "EntryHeight", hidden=True)}
+FRONT_OPEN = box("OpeningFront", "FrontEntryX", "-10 mm", "EntryZ", "EntryWidth", "Wall + 20 mm", "EntryHeight", hidden=True)
+SIDE_OPEN = box("OpeningSide", "SideWallX - 10 mm", "SideEntryY", "EntryZ", "Wall + 20 mm", "EntryWidth", "EntryHeight", hidden=True)
 
 
 def part(obj, role, panel, label, parent):
@@ -276,14 +280,13 @@ def end_wall(key, label, y_outer, y_core, y_inner, top_bot, opening):
     part(ins, "insulation", label, f"{label} - insulation", g)
 
 
-end_wall("FrontWall", "Front wall", "0 mm", "OuterSkin", "OuterSkin + Core", "FrontTopBot", False)
+end_wall("FrontWall", "Front wall", "0 mm", "OuterSkin", "OuterSkin + Core", "FrontTopBot", True)
 end_wall("RearWall", "Rear wall", "Depth - OuterSkin", "Depth - OuterSkin - Core", "Depth - Wall", "RearTopBot", False)
 
 # ---------------------------------------------------------------- side walls
 def side_wall(key, label, x_outer, x_core, x_inner, right):
     g = grp(key, label, ROOT)
     n = key
-    SIDE_OPEN = SIDE_OPENS["R" if right else "L"]
     os_ = cut(f"{n}OuterTop", box(f"{n}OuterRaw", x_outer, "OuterSkin", G, "OuterSkin", "Depth - 2 * OuterSkin", TALL, hidden=True), ABOVE0, hidden=True)
     os_ = cut(f"{n}Outer", os_, SIDE_OPEN)
     part(os_, "outer", label, f"{label} - outer skin", g)
@@ -303,24 +306,24 @@ def side_wall(key, label, x_outer, x_core, x_inner, right):
     return g, bats, env
 
 
-def side_entry_frame(side, x_core, g):
-    """Opening framing in the core of one side wall."""
+def side_entry_frame(g_left, g_right):
+    """Opening framing in the core of the wall that carries the side opening."""
     bats = []
-    label = f"{'Left' if side == 'L' else 'Right'} wall"
-    for s_, y in (("A", f"SideEntryY - {B}"), ("B", "SideEntryY + EntryWidth")):
-        raw = box(f"Side{side}Stud{s_}Raw", x_core, y, f"FloorTop + {B}", "Core", B, TALL, hidden=True)
-        bats.append(part(cut(f"Side{side}Stud{s_}", raw, ABOVE_TB), "batten", label, f"{label} - opening stud {s_}", g))
-    bats.append(part(box(f"Side{side}Sill", x_core, "SideEntryY", f"EntryZ - {B}", "Core", "EntryWidth", B), "batten", label, f"{label} - opening sill", g))
-    bats.append(part(box(f"Side{side}Head", x_core, "SideEntryY", "EntryZ + EntryHeight", "Core", "EntryWidth", B), "batten", label, f"{label} - opening head", g))
+    label = "Side opening framing"
+    g = grp("SideEntryFrame", "Side opening framing (moves with MirrorSide)", ROOT)
+    for s, y in (("A", f"SideEntryY - {B}"), ("B", "SideEntryY + EntryWidth")):
+        raw = box(f"SideStud{s}Raw", "SideCoreX", y, f"FloorTop + {B}", "Core", B, TALL, hidden=True)
+        bats.append(part(cut(f"SideStud{s}", raw, ABOVE_TB), "batten", label, f"Side opening stud {s}", g))
+    bats.append(part(box("SideSill", "SideCoreX", "SideEntryY", f"EntryZ - {B}", "Core", "EntryWidth", B), "batten", label, "Side opening sill", g))
+    bats.append(part(box("SideHead", "SideCoreX", "SideEntryY", "EntryZ + EntryHeight", "Core", "EntryWidth", B), "batten", label, "Side opening head", g))
     return bats
 
 
 gl, bl, el = side_wall("LeftWall", "Left wall", "0 mm", "OuterSkin", "OuterSkin + Core", False)
 gr, br, er = side_wall("RightWall", "Right wall", "Width - OuterSkin", "Width - OuterSkin - Core", "Width - Wall", True)
-sbl = side_entry_frame("L", "OuterSkin", gl)
-sbr = side_entry_frame("R", "Width - OuterSkin - Core", gr)
-part(cut("LeftWallInsulation", el, fuse("LeftWallFrame", bl + sbl + [SIDE_OPENS["L"]])), "insulation", "Left wall", "Left wall - insulation", gl)
-part(cut("RightWallInsulation", er, fuse("RightWallFrame", br + sbr + [SIDE_OPENS["R"]])), "insulation", "Right wall", "Right wall - insulation", gr)
+sb = side_entry_frame(gl, gr)
+part(cut("LeftWallInsulation", el, fuse("LeftWallFrame", bl + sb + [SIDE_OPEN])), "insulation", "Left wall", "Left wall - insulation", gl)
+part(cut("RightWallInsulation", er, fuse("RightWallFrame", br + sb + [SIDE_OPEN])), "insulation", "Right wall", "Right wall - insulation", gr)
 
 # ---------------------------------------------------------------- floor
 # r2: the floor is its own sealed panel, as wide as the body inside the outer skins.
@@ -358,20 +361,18 @@ for end, y in (("front", "Wall"), ("rear", "Depth - Wall - GuideT")):
         part(cut(f"Guide{end.capitalize()}{side}", graw, ABOVE_GUIDE), "divider", "Divider", f"Divider guide {end} {side}", g)
 
 # ---------------------------------------------------------------- baffles (r2)
-# One short wind-break wall per room between the entrance zone and the nest. The
-# wind comes in sideways and runs along the entrance zone; the cat turns into the
-# nest right after the opening, through the gap beside the side wall. Each baffle
-# slides down between two guide strips screwed on the divider and two rails on the
-# floor, so divider and baffles lift out together.
+# One wind-break wall per room between the entrance zone and the nest. It slides
+# down between two guide strips on the side wall and two rails on the floor; the
+# cat goes round its free end, beside the divider.
 g = grp("Baffles", "Baffles (wind-break walls) and their guides", ROOT)
 YB = "Wall + EntryDepth"
 BL = "NestWidth - BaffleGap - DividerGap"
-for side, x0, xg in (("L", "Wall + BaffleGap", "Width / 2 - DividerThk / 2 - GuideT"),
-                     ("R", "Width / 2 + DividerThk / 2 + DividerGap", "Width / 2 + DividerThk / 2")):
+for side, x0, xw, xg in (("L", "Wall + DividerGap", "Wall", "Wall"),
+                         ("R", "Width - Wall - DividerGap - (NestWidth - BaffleGap - DividerGap)", "Width - Wall - GuideT", "Width - Wall - GuideT")):
     part(box(f"Baffle{side}", x0, YB, "FloorTop", BL, "BaffleThk", "BaffleHeight"), "divider", "Baffles", f"Baffle {side}", g)
     for k, y in (("F", f"{YB} - SlotPlay - GuideW"), ("R", f"{YB} + BaffleThk + SlotPlay")):
-        part(box(f"BaffleGuide{side}{k}", xg, y, "FloorTop + GuideT + 1 mm", "GuideT", "GuideW", "BaffleHeight - GuideT - 1 mm"), "divider", "Baffles", f"Baffle guide {side} {k} (on divider)", g)
-        rx = x0 if side == "L" else f"{x0} + 20 mm"
+        part(box(f"BaffleGuide{side}{k}", xg, y, "FloorTop", "GuideT", "GuideW", "BaffleHeight"), "divider", "Baffles", f"Baffle guide {side} {k}", g)
+        rx = f"{x0} + 20 mm" if side == "L" else x0
         part(box(f"BaffleRail{side}{k}", rx, y, "FloorTop", f"{BL} - 20 mm", "GuideW", "GuideT"),
              "divider", "Baffles", f"Baffle floor rail {side} {k}", g)
 

@@ -1,12 +1,25 @@
-PASS [C1 r2] no interpenetrating parts: max common volume 0.00 mm3 
-PASS [C1 r2] ENV-01 insulation enclosed (min wood cover to any air): 10.0 mm (Lid - insulation)
-PASS [C1 r2] left opening clear 180x200 through wall: clear
-PASS [C1 r2] left gauge D150x300 passes (WEL-01): clear
-PASS [C1 r2] right opening clear 180x200 through wall: clear
-PASS [C1 r2] right gauge D150x300 passes (WEL-01): clear
-PASS [C1 r2] roof sweep 0-110 deg without collision: max 0.0 mm3 
-PASS [C1 r2] demounted lid: insulation enclosed: min cover 10.0 mm
-PASS [C1 r2] demounted body: insulation enclosed: min cover 10.0 mm
-PASS [C1 r2] demounted floor + legs: insulation enclosed: min cover 10.0 mm
-PASS [C1 r2] body lifts straight off the floor (divider and baffles out): max 0.0 mm3 
-PASS ENV-01 wall U-value estimate (info; 40 mm XPS kept by decision 2026-12-21): U = 0.85 W/m2K (wood fraction 29 %, insulated path 0.61, batten path 1.43)
+PASS [left exit] no interpenetrating parts: max common volume 0.00 mm3 
+PASS [left exit] ENV-01 insulation enclosed (min wood cover to any air): 10.0 mm (Lid - insulation)
+PASS [left exit] front opening clear 150x170 through wall: clear
+PASS [left exit] side opening clear 150x170 through wall: clear
+PASS [left exit] front gauge D150x300 passes (WEL-01): clear
+PASS [left exit] side gauge D150x300 passes (WEL-01): clear
+PASS [left exit] roof sweep 0-110 deg without collision: max 0.0 mm3 
+PASS [left exit] front opening does not face the baffle gap: overlap 0 mm, stagger 22 mm
+PASS [left exit] demounted lid: insulation enclosed: min cover 10.0 mm
+PASS [left exit] demounted body: insulation enclosed: min cover 10.0 mm
+PASS [left exit] demounted floor + legs: insulation enclosed: min cover 10.0 mm
+PASS [left exit] body lifts straight off the floor (divider and baffles out): max 0.0 mm3 
+PASS [right exit (mirrored)] no interpenetrating parts: max common volume 0.00 mm3 
+PASS [right exit (mirrored)] ENV-01 insulation enclosed (min wood cover to any air): 10.0 mm (Lid - insulation)
+PASS [right exit (mirrored)] front opening clear 150x170 through wall: clear
+PASS [right exit (mirrored)] side opening clear 150x170 through wall: clear
+PASS [right exit (mirrored)] front gauge D150x300 passes (WEL-01): clear
+PASS [right exit (mirrored)] side gauge D150x300 passes (WEL-01): clear
+PASS [right exit (mirrored)] roof sweep 0-110 deg without collision: max 0.0 mm3 
+PASS [right exit (mirrored)] front opening does not face the baffle gap: overlap 0 mm, stagger 22 mm
+PASS [right exit (mirrored)] demounted lid: insulation enclosed: min cover 10.0 mm
+PASS [right exit (mirrored)] demounted body: insulation enclosed: min cover 10.0 mm
+PASS [right exit (mirrored)] demounted floor + legs: insulation enclosed: min cover 10.0 mm
+PASS [right exit (mirrored)] body lifts straight off the floor (divider and baffles out): max 0.0 mm3 
+PASS ENV-01 wall U-value estimate (info; 40 mm XPS kept by decision 2026-12-21): U = 0.83 W/m2K (wood fraction 27 %, insulated path 0.61, batten path 1.43)

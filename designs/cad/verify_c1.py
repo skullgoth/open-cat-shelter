@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Geometry checks for C1.FCStd. Run: freecadcmd -c "exec(open('designs/cad/verify_c1.py').read())"
-Exit report lists PASS/FAIL per check. Roof sweep 0..110 deg are checked."""
+Exit report lists PASS/FAIL per check. Both mirror variants and roof sweep 0..110 deg are checked."""
 import os, math, itertools
 import FreeCAD as App, Part
 
@@ -52,17 +52,20 @@ def check_variant(tag):
         if d < mind:
             mind, who = d, o.Label
     rec(f"[{tag}] ENV-01 insulation enclosed (min wood cover to any air)", mind > 1.0, f"{mind:.1f} mm ({who})")
-    # 3 openings clear + gauge (r2: one side opening per room, left and right walls)
+    # 3 openings clear + gauge
     W, D, T = v("Width"), v("Depth"), v("Wall")
     ew, eh, ez = v("EntryWidth"), v("EntryHeight"), v("EntryZ")
-    sy = v("SideEntryY")
+    fx, sy, sx = v("FrontEntryX"), v("SideEntryY"), v("SideWallX")
     gauge_r = 75.0
-    for nm, sx, dirx in (("left", 0.0, 1), ("right", W - T, -1)):
-        sd = Part.makeBox(T + 2, ew - 0.2, eh - 0.2, App.Vector(sx - 1, sy + 0.1, ez + 0.1))
-        cs = Part.makeCylinder(gauge_r - 0.1, 300, App.Vector(sx + (T if dirx < 0 else 0) - dirx, sy + ew / 2, ez + gauge_r), App.Vector(dirx, 0, 0))
-        for what, tool in ((f"{nm} opening clear {ew:.0f}x{eh:.0f} through wall", sd), (f"{nm} gauge D150x300 passes (WEL-01)", cs)):
-            hit = [o.Label for o in body if o.Shape.common(tool).Volume > 0.5]
-            rec(f"[{tag}] {what}", not hit, ", ".join(hit) or "clear")
+    fr = Part.makeBox(ew - 0.2, T + 2, eh - 0.2, App.Vector(fx + 0.1, -1, ez + 0.1))
+    sd = Part.makeBox(T + 2, ew - 0.2, eh - 0.2, App.Vector(sx - 1, sy + 0.1, ez + 0.1))
+    cf = Part.makeCylinder(gauge_r - 0.1, 300, App.Vector(fx + ew / 2, -1, ez + gauge_r), App.Vector(0, 1, 0))
+    dirx = 1 if sx < W / 2 else -1
+    cs = Part.makeCylinder(gauge_r - 0.1, 300, App.Vector(sx + (T if dirx < 0 else 0) - dirx, sy + ew / 2, ez + gauge_r), App.Vector(dirx, 0, 0))
+    for nm, tool in (("front opening clear 150x170 through wall", fr), ("side opening clear 150x170 through wall", sd),
+                     ("front gauge D150x300 passes (WEL-01)", cf), ("side gauge D150x300 passes (WEL-01)", cs)):
+        hit = [o.Label for o in body if o.Shape.common(tool).Volume > 0.5]
+        rec(f"[{tag}] {nm}", not hit, ", ".join(hit) or "clear")
     # opening reveals are wood: faces of the clear opening box touch only wood (implied by ENV-01) - report reveal cover
     # 4 roof sweep
     worst = 0.0; at = None
@@ -76,10 +79,16 @@ def check_variant(tag):
                         worst, at = vol, (ang, r.Label, b.Label)
     P.set("OpenAngle", "0 deg"); doc.recompute()
     rec(f"[{tag}] roof sweep 0-110 deg without collision", worst < 1.0, f"max {worst:.1f} mm3 {at or ''}")
+    # r2: the front opening must not look straight into the baffle gap (wind onto the nest)
+    xm = W / 2; half = v("DividerThk") / 2; gap = v("BaffleGap")
+    gaps = [(xm - half - gap, xm - half), (xm + half, xm + half + gap)]
+    ov = max(max(0.0, min(fx + ew, b) - max(fx, a)) for a, b in gaps)
+    rec(f"[{tag}] front opening does not face the baffle gap", ov <= 0.0, f"overlap {ov:.0f} mm, stagger {min(abs(fx - b) if fx >= b else abs(a - fx - ew) for a, b in gaps):.0f} mm")
     # 5 demountable (r2): lid, body and floor + legs come apart, each still keeps its insulation enclosed
     WALLS = ("Front wall", "Rear wall", "Left wall", "Right wall", "Side opening framing")
+    loose = lambda o: o.Label.startswith(("Divider panel", "Baffle L", "Baffle R"))
     groups = {"lid": [o for o in ps if o.BomPanel in ("Roof lid", "Roof screen")],
-              "body": [o for o in ps if o.BomPanel in WALLS or (o.BomPanel == "Divider" and "guide" in o.Label)],
+              "body": [o for o in ps if o.BomPanel in WALLS or (o.BomPanel in ("Divider", "Baffles") and "guide" in o.Label)],
               "floor + legs": [o for o in ps if o.BomPanel in ("Floor", "Legs") or "rail" in o.Label]}
     for gname, objs in groups.items():
         shapes = [o.Shape for o in objs]
@@ -102,7 +111,10 @@ def check_variant(tag):
     return ps
 
 
-check_variant("C1 r2")
+check_variant("left exit")
+P.set("MirrorSide", "1")
+check_variant("right exit (mirrored)")
+P.set("MirrorSide", "0"); doc.recompute()
 
 # U-value estimate (1D parallel path, walls) -- [guess] lambdas
 lam = {"ply": 0.13, "pine": 0.13, "xps": 0.034}
