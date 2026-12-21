@@ -11,8 +11,8 @@ Wanted next: es-ES, fr-BE, nl-BE, de-DE, it-IT, en-GB… Open a pull request wit
 
 ## How it works
 
-1. Every line of the generic list has a **key** (`PLY15`, `BAT40`, `SCR5x90`…) and an **accepts** column: the range of products that still work without changing the design.
-2. A local folder has one CSV per build: `c1-r1-p1.csv` = concept C1, CAD revision r1, prototype build pack P1. It lists, for each key, a local product that falls inside the accepts range.
+1. Every line of the generic list has a **key** (`PLY15`, `BAT44`, `SCR6x100`…) and an **accepts** column: the range of products that still work without changing the design.
+2. A local folder has one CSV per build: `c1-r1.1-p1.csv` = concept C1, CAD revision r1.1, prototype build pack P1. It lists, for each key, a local product that falls inside the accepts range.
 3. The folder's README is written in the local language: what to ask for in store, what is hard to find, tips.
 4. [check_sourcing.py](check_sourcing.py) checks every local CSV against the generic list.
 
@@ -53,7 +53,7 @@ Status:
 ## Rules
 
 - No personal data, no affiliate links, no store-specific promotions.
-- One line per key. Alternatives go in `notes` with their reference.
+- One line per key. Use the store where most people in the country will find it; when that store does not have the item, put another store's product, name and link. Alternatives go in `notes` with their reference.
 - Re-check `checked_on` when you edit a line.
 - Run the check before a pull request:
 

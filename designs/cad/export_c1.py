@@ -164,11 +164,11 @@ with open(os.path.join(EXP, "bom.csv"), "w", newline="") as f:
             est = f"{math.ceil(q * 1.15 / sheet_area)} x {a['stock']}"
         w.writerow([i, m, a["stock"], a["n"], round(q, 2), unit, est])
     for i, (m, s, u) in enumerate((
-            ("Screws stainless A2 5x90 (corner and floor joints through wood) [guess]", "box", "~60"),
-            ("Screws stainless A2 4x30 (skins to battens) [guess]", "box", "~250"),
-            ("Exterior PU wood glue D4 [guess]", "bottle 750 g", "1"),
+            ("Screws stainless A2 6x100 (corner and floor joints through wood; tip stays in the 44 mm batten)", "box", "~40"),
+            ("Screws stainless A2 4x30 (skins to battens)", "box", "~300"),
+            ("Exterior PU wood glue D4", "bottle 750 g", "1"),
             ("EPDM gasket, lid rim [guess]", "roll", "~2.6 m"),
-            ("Stainless hinges, 2-3 pcs + positive stay + latch (to select, MNT-01)", "set", "1"),
+            ("Hinges, stop chains, latches, leg brackets: see prototype/p1 shopping list", "set", "1"),
             ("Clear flexible PVC strip curtain (not modelled)", "m", "~1"),
     ), len(agg) + 1):
         w.writerow([i, m, s, "", u, "", ""])

@@ -1,16 +1,16 @@
 key,group,what,spec,qty,unit,accepts,used_for,note
-PLY15,Wood,Exterior plywood 15 mm,2500 x 1220 mm,1,sheet,"Exterior or marine plywood, 15 mm (14.5-15.5). Another thickness changes every cut size: set OuterSkin in the CAD and regenerate","Outer skins, divider, packer, small strips",Ask the store to cut it (cut-plan.pdf sheet 1)
-PLY9,Wood,Exterior plywood 9 mm,2500 x 1220 mm,1,sheet,"Exterior or marine plywood, 9 mm (8.5-9.5). Another thickness changes cut sizes: set InnerSkin in the CAD and regenerate","Inner skins, rain screen",Store cut (cut-plan.pdf sheet 2)
-BAT40,Wood,Planed batten 40 x 40,2400 mm,8,length,"Softwood, 39-41 mm thick (sets the core), 40-45 mm wide. Another thickness: set Core and Batten in the CAD and regenerate",Panel frames and opening frames,7 used + 1 spare. Straight and dry. Measure: 39-40 mm wanted
-BAT25,Wood,Planed batten 25 x 40,2400 mm,1,length,"Any batten 22-30 mm thick, 38-45 mm wide",Rain screen spacers,27 mm gives a 27 mm air gap: fine
+PLY15,Wood,Exterior plywood 15 mm,2500 x 1220 mm,1,sheet,"Exterior or marine plywood, 15 mm (14.5-15.5). Another thickness changes every cut size: set OuterSkin in the CAD and regenerate","Outer skins, divider, packer, small strips",Ask the store to cut it (cut-plan.pdf)
+PLY10,Wood,Exterior plywood 10 mm,2500 x 1220 mm,1,sheet,"Exterior or marine plywood, 10 mm (9.5-10.5). Another thickness changes cut sizes: set InnerSkin in the CAD and regenerate","Inner skins, rain screen",Store cut (cut-plan.pdf)
+BAT44,Wood,Planed batten 44 x 44,2400 mm,8,length,"Planed softwood, 43-45 mm thick (sets the core), 44-45 mm wide. Another thickness: set Core and Batten in the CAD and regenerate",Panel frames and opening frames,7 used + 1 spare. Straight and dry
+BAT27,Wood,Planed batten 27 x 44,2400 mm,1,length,"Any batten 22-30 mm thick, 40-45 mm wide",Rain screen spacers,Sets the ventilated roof gap
 POST70,Wood,"Post 70 x 70, ground contact",at least 850 mm,1,length,"Ground-contact treated softwood or durable hardwood, 65-90 mm square",4 legs of 200 mm,Any shorter length sold is fine
-XPS40,Insulation,XPS board 40 mm,1250 x 600 mm,3,board,"XPS or PIR board, same thickness as the battens or up to 5 mm thinner (small closed air gap is fine), never thicker. Not EPS beads, not mineral wool",Insulation cores,2 used + 1 spare. Straight edges (not rebated)
+XPS40,Insulation,XPS board 40 mm,1250 x 600 mm,3,board,"XPS or PIR board 40 mm in the 44 mm core (up to 44 mm; never thicker than the battens). Not EPS beads, not mineral wool",Insulation cores,All 3 used. Straight edges preferred; rebated edges also fit
 SCR4x30,Screws,Stainless countersunk 4 x 30,,300,pcs,"Stainless A2 or A4 wood screws, 4-4.5 mm, 30-40 mm, countersunk",Skins to battens,
 SCR4x40,Screws,Stainless countersunk 4 x 40,,30,pcs,"Stainless, 4-4.5 mm, 40 mm","Screen spacers, PVC strip clamps",
-SCR4x25,Screws,Stainless countersunk 4 x 25,,50,pcs,"Stainless, 3.5-4 mm, 20-25 mm","Divider guides, hinges, latches",Use the hardware's own screws if supplied in stainless
+SCR4x25,Screws,Stainless countersunk 4 x 25,,50,pcs,"Stainless, 3.5-4 mm, 20-30 mm","Divider guides, hinges, latches",Use the hardware's own screws if supplied in stainless
 SCR5x40,Screws,Stainless countersunk 5 x 40,,40,pcs,"Stainless, 4.5-5 mm, 35-45 mm",Leg brackets,
 SCR5x50,Screws,Stainless countersunk 5 x 50,,30,pcs,"Stainless, 4.5-5 mm, 45-55 mm","Front/rear skins into side walls, packer",
-SCR5x90,Screws,Stainless countersunk 5 x 90,,40,pcs,"Stainless, 5-6 mm, 90-100 mm (tip must stay inside the 40 mm batten: max 100 mm)","Corner joints, walls to floor",
+SCR6x100,Screws,Stainless countersunk 6 x 100,,40,pcs,"Stainless, 5-6 mm, 95-105 mm (tip must stay inside the 44 mm batten)","Corner joints, walls to floor",
 HINGE,Hardware,Stainless butt hinge about 75 x 50 mm,,3,pcs,"3 stainless butt hinges 60-100 mm long, or one stainless piano hinge 600-700 mm",Lid,
 LATCH,Hardware,Stainless toggle latch (small),,2,pcs,Any stainless or galvanised draw/toggle latch,Lid closed in wind,No padlock eye needed
 EYE,Hardware,Stainless eye screw about 5 x 40,,4,pcs,"Stainless or galvanised eye screw, 4-6 mm",Lid stop chains,

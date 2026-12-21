@@ -91,14 +91,15 @@ P.set("MirrorSide", "0"); doc.recompute()
 lam = {"ply": 0.13, "pine": 0.13, "xps": 0.034}
 Rs = 0.13 + 0.04
 O, F, I = v("OuterSkin") / 1000, v("Core") / 1000, v("InnerSkin") / 1000
-r_ins = Rs + (O + I) / lam["ply"] + F / lam["xps"]
+X = v("Insulation") / 1000
+r_ins = Rs + (O + I) / lam["ply"] + X / lam["xps"] + (0.09 if F > X + 1e-6 else 0)  # thin closed air gap ~0.09 m2K/W
 r_wood = Rs + (O + I) / lam["ply"] + F / lam["pine"]
 ps = parts()
 ins_area = sum(o.Shape.Volume for o in ps if o.BomRole == "insulation") / v("Core")
 bat_area = sum(o.Shape.Volume for o in ps if o.BomRole == "batten") / v("Core")
 fw = bat_area / (ins_area + bat_area)
 U = fw / r_wood + (1 - fw) / r_ins
-rec("ENV-01 wall U-value estimate (info; 40 mm core kept by decision 2026-12-21)", True, f"U = {U:.2f} W/m2K (wood fraction {fw*100:.0f} %, insulated path {1/r_ins:.2f}, batten path {1/r_wood:.2f})")
+rec("ENV-01 wall U-value estimate (info; 40 mm XPS kept by decision 2026-12-21)", True, f"U = {U:.2f} W/m2K (wood fraction {fw*100:.0f} %, insulated path {1/r_ins:.2f}, batten path {1/r_wood:.2f})")
 
 fails = [r for r in results if not r[1]]
 print(f"\n{len(results) - len(fails)}/{len(results)} checks passed")

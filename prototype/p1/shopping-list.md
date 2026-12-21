@@ -1,6 +1,6 @@
 # Prototype P1 — shopping list (generic)
 
-What one module needs, independent of country, store or language. Each line has a **key** (PLY15, BAT40…). The full list, with what is acceptable as a substitute, is in [shopping-list.csv](shopping-list.csv).
+What one module needs, independent of country, store or language. Each line has a **key** (PLY15, BAT44…). The full list, with what is acceptable as a substitute, is in [shopping-list.csv](shopping-list.csv).
 
 **Where to buy it in your country:** see [sourcing/](../../sourcing/README.md). Each country/language folder maps these keys to real local products, store references, prices and currency. France: [sourcing/fr-FR](../../sourcing/fr-FR/README.md).
 
@@ -9,15 +9,15 @@ What one module needs, independent of country, store or language. Each line has 
 | Key | Qty | What | Acceptable |
 | --- | ---: | --- | --- |
 | PLY15 | 1 | Exterior plywood 15 mm, 2500 × 1220 | Exterior/marine, 15 mm ±0.5 (other thickness: regenerate CAD) |
-| PLY9 | 1 | Exterior plywood 9 mm, 2500 × 1220 | Exterior/marine, 9 mm ±0.5 (other thickness: regenerate CAD) |
-| BAT40 | 8 | Batten 40 × 40, 2.4 m (7 + 1 spare) | 39–41 mm thick, sets the core (other thickness: regenerate CAD) |
-| BAT25 | 1 | Batten 25 × 40, 2.4 m | 22–30 mm thick |
+| PLY10 | 1 | Exterior plywood 10 mm, 2500 × 1220 | Exterior/marine, 10 mm ±0.5 (other thickness: regenerate CAD) |
+| BAT44 | 8 | Planed batten 44 × 44, 2.4 m (7 + 1 spare) | 43–45 mm thick, sets the core (other thickness: regenerate CAD) |
+| BAT27 | 1 | Planed batten 27 × 44, 2.4 m | 22–30 mm thick |
 | POST70 | 1 | Post 70 × 70, ground-contact treated, ≥ 850 mm | 65–90 mm square |
-| XPS40 | 3 | XPS board 40 mm, 1250 × 600, straight edges (2 + 1 spare) | XPS or PIR, batten thickness or up to 5 mm thinner, never thicker |
+| XPS40 | 3 | XPS board 40 mm, 1250 × 600 (all 3 used) | XPS or PIR 40 mm, never thicker than the battens |
 
-Have the store cut both plywood sheets following [cut-plan.pdf](cut-plan.pdf) pages 1–2: first a full-length rip at 643 mm, then cross-cuts. Keep every offcut.
+Have the store cut both plywood sheets following [cut-plan.pdf](cut-plan.pdf). Keep every offcut.
 
-Check before buying: battens straight and 39–41 mm (they set the core thickness); XPS with straight edges, not rebated; plywood exterior grade and flat.
+Check before buying: battens straight and 43–45 mm (they set the core thickness); plywood exterior grade and flat.
 
 ## Screws, stainless, countersunk
 
@@ -28,7 +28,7 @@ Check before buying: battens straight and 39–41 mm (they set the core thicknes
 | SCR4x25 | 50 | 4 × 25 | Divider guides, hinges, latches |
 | SCR5x40 | 40 | 5 × 40 | Leg brackets |
 | SCR5x50 | 30 | 5 × 50 | Front/rear skins into side walls, hinge packer |
-| SCR5x90 | 40 | 5 × 90 | Corner joints, walls to floor |
+| SCR6x100 | 40 | 6 × 100 | Corner joints, walls to floor |
 
 ## Hardware, seals, fittings
 
@@ -60,7 +60,6 @@ Check before buying: battens straight and 39–41 mm (they set the core thicknes
 
 Circular saw with guide rail or straight batten (or jigsaw), mitre saw or mitre box, drill-driver, countersink bit, drill bits 3 / 4 / 6 mm, long-blade cutter for XPS, tape measure, square, sliding bevel, 4 clamps, sanding block. Optional: router with 6 mm round-over bit, hand plane. Safety glasses, dust mask, gloves.
 
-## Not needed (vs CAD BOM)
+## Stock sizes
 
-- 12 mm plywood: the divider comes from the 15 mm offcut (README D5).
-- Second 9 mm sheet: the rain screen fits on the first one (D6).
+r1.1 uses sizes stocked by French/European DIY stores: planed battens 44 × 44 and 27 × 44, plywood 15 and 10 mm, XPS 40 mm. Local equivalents by country: [sourcing/](../../sourcing/README.md).

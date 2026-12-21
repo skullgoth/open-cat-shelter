@@ -1,6 +1,6 @@
 # Prototype P1 — build guide
 
-Builds one C1 r1 module from the [shopping list](shopping-list.md) and the [cut plan](cut-plan.pdf). About two weekends for one person, plus paint drying. Part ids refer to the drawing sheets in [C1-drawings.pdf](../../designs/cad/exports/C1-drawings.pdf) (one sheet per panel). Choices that differ from the CAD are listed in the [README](README.md) (D1–D8).
+Builds one C1 r1.1 module from the [shopping list](shopping-list.md) and the [cut plan](cut-plan.pdf). About two weekends for one person, plus paint drying. Part ids refer to the drawing sheets in [C1-drawings.pdf](../../designs/cad/exports/C1-drawings.pdf) (one sheet per panel). Choices that differ from the CAD are listed in the [README](README.md) (D1–D5).
 
 **The one rule:** insulation is never exposed. Each panel is a closed box (outer plywood, batten frame, XPS, inner plywood) before it meets any other panel. Every edge and every opening shows wood only.
 
@@ -10,7 +10,7 @@ Builds one C1 r1 module from the [shopping list](shopping-list.md) and the [cut 
 - Skin screws (4 × 30): every 150 mm, 20 mm from the edge, into the battens. A screw that misses a batten comes out and goes back in the right place.
 - PU glue: thin bead on every batten face that touches a skin. It foams: wipe excess before it sets. Gloves.
 - Panels are only screwed to each other, never glued, so any panel can be removed later (MNT-02).
-- Measure your actual stock first. If battens are 39 mm, the panels are 63 mm: fine. Keep XPS no more than 1 mm proud of the battens (sand it with a coarse block).
+- Measure your actual stock first. Battens must be 43–45 mm thick. The 40 mm XPS sits against the outer skin and stays about 4 mm below the batten faces: that closed gap is intended. XPS must never stand proud of the battens.
 
 ## Stage 0 — Before you cut
 
@@ -20,10 +20,10 @@ Builds one C1 r1 module from the [shopping list](shopping-list.md) and the [cut 
 
 ## Stage 1 — Cut at home
 
-1. **Battens:** cut to [cut-plan.pdf](cut-plan.pdf) page 5. Square cuts except the side walls: end battens (P23, P24, P37, P38) and opening studs (P28, P29) get a 10° top; sloped top battens (P25, P39) get 10° on both ends. Check each against its drawing sheet before cutting the next.
-2. **Side wall skins** (P21, P34, P35, P41): mark 435 mm at the front edge and 533 mm at the rear edge, join with a straight line, cut.
-3. **Openings** in the skins (P01, P13, P21, P34): 150 × 170 mm. Mark from the panel's bottom edge and from the edge given on the drawing (front wall outer skin: 434 mm from the left end; front inner skin: 370 mm; side wall skins: 129 mm from the front edge; all 124 mm up from the bottom). Drill the corners, cut with a jigsaw just inside the line. They are trimmed flush to the frame later.
-4. **XPS:** cut with a long-blade cutter along a straightedge, as in the cut plan pages 3–4. Cut sloped pieces to the drawing. Cut each piece 1 mm big and adjust in its bay.
+1. **Battens:** cut to the last page of [cut-plan.pdf](cut-plan.pdf). Square cuts except the side walls: end battens (P23, P24, P37, P38) and opening studs (P28, P29) get a 10° top; sloped top battens (P25, P39) get 10° on both ends. Check each against its drawing sheet before cutting the next.
+2. **Side wall skins** (P21, P34, P35, P41): mark 439 mm at the front edge and 539 mm at the rear edge, join with a straight line, cut.
+3. **Openings** in the skins (P01, P13, P21, P34): 150 × 170 mm. Mark from the panel's bottom edge and from the edge given on the drawing (front wall outer skin: 431 mm from the left end; front inner skin: 362 mm; side wall skins: 142 mm from the front edge; all 129 mm up from the bottom). Drill the corners, cut with a jigsaw just inside the line. They are trimmed flush to the frame later.
+4. **XPS:** cut with a long-blade cutter along a straightedge, as in the cut plan XPS pages. Cut sloped pieces to the drawing. Cut each piece 1 mm big and adjust in its bay.
 5. **Legs:** 4 × 200 mm from the 70 × 70 post. Seal the cut ends with paint.
 
 ## Stage 2 — Build the six panels
@@ -31,12 +31,12 @@ Builds one C1 r1 module from the [shopping list](shopping-list.md) and the [cut 
 Same method for each panel (front, rear, left, right, floor, lid):
 
 1. Lay the outer skin inside face up. Draw the frame from the drawing sheet.
-   - **Front and rear walls:** the frame stops **64 mm short of each end**. That strip receives the side walls.
+   - **Front and rear walls:** the frame stops **69 mm short of each end**. That strip receives the side walls.
    - **Side walls, floor, lid:** the frame runs flush with all edges.
 2. Glue and screw the perimeter battens, then the opening frame (two studs, sill, head), screwing from the outer face. Check the diagonals are equal.
-3. Front and rear top battens (P05, P18) are plain 40 × 40 (D3). Their top is flush with the **low** edge of the skin top. A small step remains under the high edge: normal.
-4. Fill each bay with XPS: snug, no gap over 3 mm (fill with slivers). Rear wall piece P11 is two halves, butted (D7).
-5. Lay a straightedge across: XPS flush or ≤ 1 mm proud.
+3. Front and rear top battens (P05, P18) are plain 44 × 44 (D3). Their top is flush with the **low** edge of the skin top. A small step remains under the high edge: normal.
+4. Fill each bay with XPS, pressed against the outer skin: snug, no gap over 3 mm at the sides (fill with slivers). A few dots of PU glue hold it.
+5. Lay a straightedge across the battens: the XPS is below it everywhere (about 4 mm).
 6. Glue and screw the inner skin, edges flush with the frame. Front/rear inner skins stand slightly taller than the top batten: normal.
 7. Trim openings flush with the frame (rasp, sanding block or router flush-trim bit).
 8. **Check and photograph:** walk round every edge and every opening. Only wood is visible. No XPS anywhere. This is the ENV-01 record.
@@ -45,21 +45,21 @@ Let the glue cure as its label says before stage 3.
 
 ## Stage 3 — Assemble the body
 
-Joint screws: 5 × 90 through a whole panel into the next panel's battens; 5 × 50 through an outer skin into a batten edge. All from the outside.
+Joint screws: 6 × 100 through a whole panel into the next panel's battens; 5 × 50 through an outer skin into a batten edge. All from the outside, pre-drilled.
 
-1. **Rear wall + floor.** Stand the rear wall up, outer face out. Put the floor against its inner face, bottoms flush (work on a flat floor). 4 screws 5 × 90 through the rear wall, 35 mm above the bottom edge, into the floor's rear batten.
+1. **Rear wall + floor.** Stand the rear wall up, outer face out. Put the floor against its inner face, bottoms flush (work on a flat floor). 4 screws 6 × 100 through the rear wall, 30 mm above the bottom edge, into the floor's rear batten.
 2. **Side walls.** Bring each side wall against the floor and the rear wall: its rear edge touches the inside of the rear outer skin, bottoms flush.
-   - 4 screws 5 × 90 through the side wall, 35 mm above the bottom, into the floor.
-   - 5 screws 5 × 90 through the side wall, 20 mm from its rear edge, spread over the height (not in the top or bottom 50 mm), into the rear wall's end batten.
-   - 5 screws 5 × 50 through the rear outer skin, 35 mm from its end, into the side wall's end batten.
-3. **Front wall.** Slide it in between the side walls, outer skin covering their front edges. Same three screw lines: into the floor (5 × 90), side walls into the front end battens (5 × 90, 20 mm from the side wall's front edge), front skin into the side walls (5 × 50, 35 mm from its ends).
+   - 4 screws 6 × 100 through the side wall, 30 mm above the bottom, into the floor.
+   - 5 screws 6 × 100 through the side wall, 22 mm from its rear edge, spread over the height (not in the top or bottom 50 mm), into the rear wall's end batten.
+   - 5 screws 5 × 50 through the rear outer skin, 37 mm from its end, into the side wall's end batten.
+3. **Front wall.** Slide it in between the side walls, outer skin covering their front edges. Same three screw lines: into the floor (6 × 100), side walls into the front end battens (6 × 100, 22 mm from the side wall's front edge), front skin into the side walls (5 × 50, 37 mm from its ends).
 4. Check: top rim level side to side, openings square, nothing rocks.
 
-## Stage 4 — Legs (D8)
+## Stage 4 — Legs (D5)
 
 1. Lay the body on its back on a blanket.
 2. Put a leg under each corner, flush with both outer faces.
-3. Two angle brackets per leg, on the two inner faces of the leg, flange under the floor. The floor screws (5 × 40) must land **within 35 mm of the floor edge**: that is where the floor batten is. Drill new bracket holes if needed. Leg screws: 5 × 40.
+3. Two angle brackets per leg, on the two inner faces of the leg, flange under the floor. The floor screws (5 × 40) must land **within 40 mm of the floor edge**: that is where the floor batten is. Drill new bracket holes if needed. Leg screws: 5 × 40.
 4. Stand it up on the slabs. Floor underside ≈ 200 mm above ground.
 
 ## Stage 5 — Lid, hinges, stops, latches (D1, D2, D4)
@@ -67,9 +67,9 @@ Joint screws: 5 × 90 through a whole panel into the next panel's battens; 5 × 
 1. **Bevel** the top edges of the front and rear **outer** skins to the roof slope (10°) with a plane or sanding block. It removes up to 3 mm on one face. Check with a straightedge laid front to back across the side walls.
 2. **Gasket:** stick the EPDM P-profile on the outer skin top edges, all round the rim, one continuous run. Start and finish at the rear.
 3. **Place the lid** closed: 25 mm overhang each side, 40 mm at the front. Its lower rear edge then stands 15 mm behind the rear wall. Clamp it.
-4. **Packer X01** (728 × 60 × 15): on the rear wall outer face, top flush with the rear skin top, 6 screws 5 × 50 at 30 mm below the top (they reach the top batten).
+4. **Packer X01** (738 × 60 × 15): on the rear wall outer face, top flush with the rear skin top, 6 screws 5 × 50 at 30 mm below the top (they reach the top batten).
 5. **Hinges:** 3, at 100 mm from each side and in the middle. Knuckle on the joint line between packer top and lid lower edge. One leaf on the packer, one on the lid rear face. Screws 4 × 25. Unclamp, open and close a few times: the lid must land evenly on the gasket.
-6. **Stops:** open the lid to about 110°, just past vertical, so it rests back by itself. On each side: one eye screw in the lid side edge 100 mm from its rear edge, one in the side wall outer face 35 mm from the back of the module and 60 mm below its top. Join with chain and quick links, taut at 110°. When closed, the chain hangs outside.
+6. **Stops:** open the lid to about 110°, just past vertical, so it rests back by itself. On each side: one eye screw in the lid side edge 100 mm from its rear edge, one in the side wall outer face 37 mm from the back of the module and 60 mm below its top. Join with chain and quick links, taut at 110°. When closed, the chain hangs outside.
 7. **Latches:** 2 toggle latches on the front wall outer face, 100 mm in from each end, body just below the lid's front edge, catch on the lid's front edge. Keep them at least 40 mm clear of the front opening. Closed, a firm upward pull at the lid front does not open it.
 
 ## Stage 6 — Rain screen
@@ -82,7 +82,7 @@ Joint screws: 5 × 90 through a whole panel into the next panel's battens; 5 × 
 
 1. **PVC flaps**, each opening: 3 strips 60 × 210 mm, bottom corners rounded with scissors. Hang them outside, overlapping 15 mm, top 30 mm clamped under bar X06/X07 just above the opening, 3 screws 4 × 40 into the head batten. Trim the bottoms to 10 mm above the sill. They swing both ways: nothing latches (WEL-01).
 2. **Divider guides** (X02–X05, 30 × 400): one pair on the front wall inner face, one pair on the rear wall inner face, leaving an **18 mm slot** centred 300 mm from the side wall inner faces. Rear pair: from the floor up. Front pair: cut to 240 mm, from 130 mm above the floor up (the pass-through is below). 3 screws 4 × 25 each, no glue.
-3. **Divider** P60 (15 mm, D5): 440 mm long, 376 mm high at the front, 454 mm at the rear (straight top), with a 120 × 120 mm notch at the bottom front corner. It slides into the guides by hand.
+3. **Divider** P60 (15 mm): 440 mm long, 376 mm high at the front, 454 mm at the rear (straight top), with a 120 × 120 mm notch at the bottom front corner. It slides into the guides by hand.
 4. **Floor liner:** corrugated PP cut to 2 × (290 × 440) mm, corners rounded. One piece each side of the divider. Without the divider, one 595 × 440 piece.
 
 ## Stage 8 — Finish and safety pass

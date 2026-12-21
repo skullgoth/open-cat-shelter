@@ -1,17 +1,23 @@
-"""Cut plan for prototype P1 (C1 r1, method 1).
+"""Cut plan for prototype P1 (C1 r1.1, method 1).
 
-Reads designs/cad/exports/cutlist.csv, places every part on stock with
-explicit guillotine layouts (sheet goods) and first-fit-decreasing (battens),
-checks overlaps, bounds and kerf, and writes:
+Reads designs/cad/exports/cutlist.csv, places every part on stock and writes:
 
-  cut-plan.pdf      one page per stock item, part ids and sizes
+  cut-plan.pdf      one page per sheet / board, one page for battens and posts
   cut-plan.csv      every part with its stock item and position
 
+Sheet goods and boards: guillotine packing (every cut runs edge to edge of the
+current piece, as a store panel saw cuts), part rotation allowed.
+Battens and posts: first-fit decreasing.
+Every layout is checked: inside the stock, no overlap, kerf respected, every
+CAD part placed exactly once.
+
 Run from the repository root:  python3 prototype/p1/cut_plan.py
-Needs matplotlib.
+Needs matplotlib. Works for any parameter set exported by the CAD.
 """
 import csv
 import os
+import random
+import sys
 
 import matplotlib
 
@@ -22,100 +28,111 @@ from matplotlib.patches import Rectangle  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CUTLIST = os.path.join(HERE, "..", "..", "designs", "cad", "exports", "cutlist.csv")
-KERF = 4.0          # store panel saw / circular saw blade, mm
-BATTEN_KERF = 3.0   # mitre saw, mm
+KERF = 4.0          # store panel saw / circular saw, mm
+XPS_KERF = 2.0      # knife
+BATTEN_KERF = 3.0   # mitre saw
 SHEET = (2500.0, 1220.0)
-XPS = (1250.0, 600.0)
-BATTEN = 2400.0
+BOARD = (1250.0, 600.0)
+BAR = 2400.0
 
-parts = {r["id"]: r for r in csv.DictReader(open(CUTLIST, newline=""))}
-
-
-def dims(pid):
-    r = parts[pid]
-    return float(r["length_mm"]), float(r["width_mm"]), r["part"]
+rows = list(csv.DictReader(open(CUTLIST, newline="")))
 
 
-# Prototype additions, not in the CAD cut list (see build-guide.md)
-EXTRA = {
-    "X01": (728.0, 60.0, "Hinge packer strip, rear wall"),
-    "X02": (30.0, 400.0, "Divider guide strip"),
-    "X03": (30.0, 400.0, "Divider guide strip"),
-    "X04": (30.0, 400.0, "Divider guide strip"),
-    "X05": (30.0, 400.0, "Divider guide strip"),
-    "X06": (30.0, 200.0, "PVC strip clamp bar"),
-    "X07": (30.0, 200.0, "PVC strip clamp bar"),
-}
+def group_of(r):
+    m = r["material"].lower()
+    if m.startswith("xps"):
+        return "xps"
+    if "plywood" in m:
+        return f"ply{float(r['thickness_mm']):.0f}"
+    if "post" in m:
+        return "post"
+    if "batten" in m:
+        return f"batten{float(r['thickness_mm']):.0f}"
+    sys.exit(f"unknown material: {r['material']}")
 
 
-def size(pid, rotate=False):
-    if pid in EXTRA:
-        w, h, name = EXTRA[pid]
-    else:
-        w, h, name = dims(pid)
-    return (h, w, name) if rotate else (w, h, name)
+groups = {}
+for r in rows:
+    groups.setdefault(group_of(r), []).append((r["id"], float(r["length_mm"]), float(r["width_mm"]), r["part"]))
+
+# Prototype additions (build guide), cut from the outer-skin sheet offcuts
+outer_t = [g for g in groups if g.startswith("ply")]
+outer = max(outer_t, key=lambda g: int(g[3:]))
+wall = sum(float(r["thickness_mm"]) for r in rows if r["part"].startswith("Front wall - ") and "insulation" not in r["part"]
+           and r["part"].endswith(("outer skin", "inner skin", "batten bottom")))
+width = max(float(r["length_mm"]) for r in rows if r["part"] == "Front wall - outer skin")
+EXTRA = [("X01", width, 60.0, "Hinge packer strip, rear wall")]
+EXTRA += [(f"X0{i}", 400.0, 30.0, "Divider guide strip") for i in range(2, 6)]
+EXTRA += [(f"X0{i}", 200.0, 30.0, "PVC strip clamp bar") for i in range(6, 8)]
+groups[outer] += EXTRA
 
 
-def strip_row(ids, x0, y0, rotate=()):
-    """Place parts left to right from (x0, y0), one kerf apart."""
-    out, x = [], x0
-    for pid in ids:
-        w, h, name = size(pid, pid in rotate)
-        out.append((pid, x, y0, w, h, name))
-        x += w + KERF
-    return out
+def guillotine_once(items, stock, kerf, split_short=True):
+    """Best-area-fit guillotine packing of items in the given order."""
+    W, H = stock
+    sheets = []
+    for pid, a, b, name in items:
+        best = None
+        for si, (free, _) in enumerate(sheets):
+            for fi, (fx, fy, fw, fh) in enumerate(free):
+                for w, h in ((a, b), (b, a)):
+                    if w <= fw + 1e-6 and h <= fh + 1e-6:
+                        waste = fw * fh - w * h
+                        if best is None or waste < best[0]:
+                            best = (waste, si, fi, w, h)
+        if best is None:
+            if max(a, b) > max(W, H) or min(a, b) > min(W, H):
+                sys.exit(f"{pid} {a}x{b} larger than stock {W}x{H}")
+            sheets.append(([(0.0, 0.0, W, H)], []))
+            free = sheets[-1][0]
+            w, h = (a, b) if a <= W and b <= H else (b, a)
+            best = (0, len(sheets) - 1, 0, w, h)
+        _, si, fi, w, h = best
+        free, placed = sheets[si]
+        fx, fy, fw, fh = free.pop(fi)
+        placed.append((pid, fx, fy, w, h, name))
+        rw, rh = fw - w - kerf, fh - h - kerf
+        # split along the shorter leftover so the bigger offcut stays whole
+        if (rw < rh) == split_short:
+            if rw > 0:
+                free.append((fx + w + kerf, fy, rw, h))
+            if rh > 0:
+                free.append((fx, fy + h + kerf, fw, rh))
+        else:
+            if rw > 0:
+                free.append((fx + w + kerf, fy, rw, fh))
+            if rh > 0:
+                free.append((fx, fy + h + kerf, w, rh))
+    return [p for _, p in sheets]
 
 
-def column(ids, x0, y0):
-    out, y = [], y0
-    for pid in ids:
-        w, h, name = size(pid)
-        out.append((pid, x0, y, w, h, name))
-        y += h + KERF
-    return out
-
-
-STRIP_A = 643.0  # first store rip: lid length along slope (642.9) + margin
-YB = STRIP_A + KERF
-
-# 15 mm exterior plywood: outer skins, divider (15 mm in P1, see guide), packer, small strips
-sheet15 = (
-    strip_row(["P49", "P14", "P01"], 0, 0)
-    + strip_row(["X02", "X03", "X04", "X05", "X06", "X07"], 2246, 0)
-    + strip_row(["P21", "P35", "P42"], 0, YB)
-    + [("X01", 1708, YB) + size("X01")]
-    + [("P60", 1708, YB + 60 + KERF) + size("P60", True)]
-)
-# 9 mm exterior plywood: inner skins + rain screen
-sheet9 = strip_row(["P55", "P59", "P20"], 0, 0) + strip_row(["P34", "P41", "P48", "P13"], 0, YB)
-
-# XPS 40 mm boards 1250 x 600, cut with a knife (no guillotine constraint).
-# P11 is pieced from two halves (P11a/P11b): butt joints are fine inside a closed core.
-def xps(pid, x, y, rotate=False, w=None, h=None, tag=None):
-    W, H, name = size(pid, rotate)
-    return (tag or pid, x, y, w or W, h or H, name)
-
-
-xps1 = [xps("P54", 0, 0), xps("P19", 702, 0), xps("P30", 702, 450), xps("P31", 702, 503),
-        xps("P10", 856, 503)]
-p11w, p11h, _ = size("P11")
-xps2 = [xps("P40", 0, 0), xps("P47", 472, 0), xps("P32", 996, 0, rotate=True),
-        xps("P11", 0, 449, w=p11w, h=p11h / 2, tag="P11a"),
-        xps("P11", 472, 374, w=p11w, h=p11h / 2, tag="P11b"),
-        xps("P33", 831, 374), xps("P12", 831, 488)]
-
-LAYOUTS = [
-    ("Sheet 1 - exterior plywood 15 mm", SHEET, sheet15),
-    ("Sheet 2 - exterior plywood 9 mm", SHEET, sheet9),
-    ("XPS board 1 - 40 mm", XPS, xps1),
-    ("XPS board 2 - 40 mm", XPS, xps2),
-]
+def guillotine(items, stock, kerf, tries=4000):
+    """Multi-start: several sort orders and seeded shuffles; fewest sheets, then most compact last sheet."""
+    rng = random.Random(1)
+    orders = [sorted(items, key=k) for k in (lambda t: -t[1] * t[2], lambda t: -max(t[1], t[2]),
+                                               lambda t: -min(t[1], t[2]), lambda t: -(t[1] + t[2]))]
+    for _ in range(tries):
+        o = sorted(items, key=lambda t: -t[1] * t[2])
+        i, j = rng.randrange(len(o)), rng.randrange(len(o))
+        o[i], o[j] = o[j], o[i]
+        if rng.random() < 0.5:
+            k = rng.randrange(len(o))
+            o.insert(rng.randrange(len(o)), o.pop(k))
+        orders.append(o)
+    best, best_key = None, None
+    for o in orders:
+        for split in (True, False):
+            res = guillotine_once(o, stock, kerf, split)
+            key = (len(res), sum(w * h for _, _, _, w, h, _ in res[-1]))
+            if best_key is None or key < best_key:
+                best, best_key = res, key
+    return best
 
 
 def check(title, stock, placed, kerf):
     W, H = stock
     for pid, x, y, w, h, _ in placed:
-        assert x >= 0 and y >= 0 and x + w <= W + 1e-6 and y + h <= H + 1e-6, f"{title}: {pid} outside stock"
+        assert x >= -1e-6 and y >= -1e-6 and x + w <= W + 1e-6 and y + h <= H + 1e-6, f"{title}: {pid} outside stock"
     for i, a in enumerate(placed):
         for b in placed[i + 1:]:
             sep_x = a[1] + a[3] + kerf <= b[1] + 1e-6 or b[1] + b[3] + kerf <= a[1] + 1e-6
@@ -123,62 +140,57 @@ def check(title, stock, placed, kerf):
             assert sep_x or sep_y, f"{title}: {a[0]} overlaps {b[0]}"
 
 
-for title, stock, placed in LAYOUTS:
-    check(title, stock, placed, KERF if "XPS" not in title else 2.0)
-
-# every CAD part placed exactly once (battens handled below)
-sheet_ids = {p[0] for _, _, pl in LAYOUTS for p in pl}
-batten_ids = [pid for pid, r in parts.items() if "batten" in r["material"].lower() and "25x40" not in r["material"]]
-spacer_ids = [pid for pid, r in parts.items() if "25x40" in r["material"]]
-leg_ids = [pid for pid, r in parts.items() if "post" in r["material"].lower()]
-expected = set(parts) - set(batten_ids) - set(spacer_ids) - set(leg_ids)
-placed_cad = {p.rstrip("ab") if p.startswith("P11") else p for p in sheet_ids if p.startswith("P")}
-missing = expected - placed_cad
-assert not missing, f"not placed: {sorted(missing)}"
-
-
-def ffd(ids, stock, kerf):
-    items = sorted(((pid, dims(pid)[0]) for pid in ids), key=lambda t: -t[1])
+def ffd(items, stock, kerf):
     bars = []
-    for pid, L in items:
+    for pid, L, _, name in sorted(items, key=lambda t: -t[1]):
+        assert L <= stock, f"{pid} longer than {stock}"
         for bar in bars:
             if bar["left"] >= L + kerf:
-                bar["parts"].append((pid, L))
+                bar["parts"].append((pid, L, name))
                 bar["left"] -= L + kerf
                 break
         else:
-            bars.append({"parts": [(pid, L)], "left": stock - L - kerf})
+            bars.append({"parts": [(pid, L, name)], "left": stock - L - kerf})
     return bars
 
 
-bars40 = ffd(batten_ids, BATTEN, BATTEN_KERF)
-bars25 = ffd(spacer_ids, BATTEN, BATTEN_KERF)
-bars70 = ffd(leg_ids, BATTEN, BATTEN_KERF)
-BAR_GROUPS = [("Batten 40 x 40, 2400 mm", bars40), ("Batten 25 x 40, 2400 mm", bars25),
-              ("Post 70 x 70, 2400 mm", bars70)]
+LAYOUTS = []
+for g in sorted(k for k in groups if k.startswith("ply")):
+    for n, placed in enumerate(guillotine(groups[g], SHEET, KERF), 1):
+        LAYOUTS.append((f"Plywood {g[3:]} mm - sheet {n}", SHEET, placed, KERF))
+for n, placed in enumerate(guillotine(groups["xps"], BOARD, XPS_KERF), 1):
+    LAYOUTS.append((f"XPS 40 mm - board {n}", BOARD, placed, XPS_KERF))
+for title, stock, placed, kerf in LAYOUTS:
+    check(title, stock, placed, kerf)
+
+BAR_GROUPS = []
+for g in sorted(k for k in groups if k.startswith("batten")):
+    sec = next(r["material"] for r in rows if group_of(r) == g)
+    BAR_GROUPS.append((f"{sec}, {BAR:.0f} mm", ffd(groups[g], BAR, BATTEN_KERF)))
+BAR_GROUPS.append(("Post 70 x 70, 2400 mm", ffd(groups["post"], BAR, BATTEN_KERF)))
+
+placed_ids = [p[0] for _, _, pl, _ in LAYOUTS for p in pl] + [p[0] for _, bars in BAR_GROUPS for b in bars for p in b["parts"]]
+expected = [r["id"] for r in rows] + [e[0] for e in EXTRA]
+assert sorted(placed_ids) == sorted(expected), "every part must be placed exactly once"
 
 # ---------------------------------------------------------------- outputs
-rows = []
+out = []
 with PdfPages(os.path.join(HERE, "cut-plan.pdf")) as pdf:
-    for title, (W, H), placed in LAYOUTS:
+    for title, (W, H), placed, kerf in LAYOUTS:
         fig, ax = plt.subplots(figsize=(11.69, 8.27))
         ax.add_patch(Rectangle((0, 0), W, H, fill=False, lw=1.5))
         for pid, x, y, w, h, name in placed:
-            extra = pid.startswith("X")
-            ax.add_patch(Rectangle((x, y), w, h, fc="#f3d9a4" if extra else "#cfe3f3", ec="k", lw=0.8))
-            label = f"{pid}\n{w:.0f} x {h:.0f}" if min(w, h) > 80 else f"{pid} {w:.0f}x{h:.0f}"
-            ax.text(x + w / 2, y + h / 2, label, ha="center", va="center", fontsize=7 if min(w, h) > 80 else 5,
-                    rotation=90 if h > 2 * w and w < 80 else 0)
-            rows.append([title, pid, name, f"{w:.1f}", f"{h:.1f}", f"{x:.0f}", f"{y:.0f}"])
+            ax.add_patch(Rectangle((x, y), w, h, fc="#f3d9a4" if pid.startswith("X") else "#cfe3f3", ec="k", lw=0.8))
+            big = min(w, h) > 80
+            ax.text(x + w / 2, y + h / 2, f"{pid}\n{w:.0f} x {h:.0f}" if big else f"{pid} {w:.0f}x{h:.0f}",
+                    ha="center", va="center", fontsize=7 if big else 5, rotation=90 if (h > 2 * w and w < 80) else 0)
+            out.append([title, pid, name, f"{w:.1f}", f"{h:.1f}", f"{x:.0f}", f"{y:.0f}"])
         ax.set_xlim(-50, W + 50)
-        ax.set_ylim(H + 50, -50)
+        ax.set_ylim(H + 60, -50)
         ax.set_aspect("equal")
-        ax.set_title(f"OpenCatShelter C1 r1 - prototype P1 cut plan - {title} ({W:.0f} x {H:.0f} mm)", fontsize=10)
-        note = (f"Kerf {KERF:.0f} mm. Sizes are rectangles: cut slopes, bevels and openings at home from the drawings. "
-                "Blue = CAD part, orange = prototype addition (build guide).")
-        if "Sheet" in title:
-            note += f"\nStore cuts: 1) rip the full length at {STRIP_A:.0f} mm, 2) cross-cut each strip left to right, 3) rip small pieces."
-        ax.text(0, H + 40, note, fontsize=7, va="top")
+        ax.set_title(f"OpenCatShelter C1 r1.1 - prototype P1 cut plan - {title} ({W:.0f} x {H:.0f} mm)", fontsize=10)
+        ax.text(0, H + 40, f"Kerf {kerf:.0f} mm. Rectangles only: cut slopes and openings at home from the drawings. "
+                "Blue = CAD part (id = cut list), orange = prototype addition (build guide).", fontsize=7, va="top")
         ax.axis("off")
         pdf.savefig(fig)
         plt.close(fig)
@@ -188,30 +200,31 @@ with PdfPages(os.path.join(HERE, "cut-plan.pdf")) as pdf:
     for title, bars in BAR_GROUPS:
         ax.text(0, y - 30, title, fontsize=9, weight="bold")
         for n, bar in enumerate(bars, 1):
-            ax.add_patch(Rectangle((0, y), BATTEN, 60, fill=False, lw=1))
+            ax.add_patch(Rectangle((0, y), BAR, 60, fill=False, lw=1))
             x = 0
-            for pid, L in bar["parts"]:
+            for pid, L, name in bar["parts"]:
                 ax.add_patch(Rectangle((x, y), L, 60, fc="#cfe3f3", ec="k", lw=0.6))
                 ax.text(x + L / 2, y + 30, f"{pid}\n{L:.0f}", ha="center", va="center", fontsize=5.5)
-                rows.append([f"{title} #{n}", pid, dims(pid)[2], f"{L:.1f}", "", f"{x:.0f}", ""])
+                out.append([f"{title} #{n}", pid, name, f"{L:.1f}", "", f"{x:.0f}", ""])
                 x += L + BATTEN_KERF
-            ax.text(BATTEN + 20, y + 30, f"#{n}  offcut {bar['left']:.0f}", fontsize=6, va="center")
+            ax.text(BAR + 20, y + 30, f"#{n}  offcut {bar['left']:.0f}", fontsize=6, va="center")
             y += 90
         y += 70
-    ax.set_xlim(-50, BATTEN + 350)
+    ax.set_xlim(-50, BAR + 350)
     ax.set_ylim(y, -80)
-    ax.set_aspect("auto")
     ax.axis("off")
-    ax.set_title("Prototype P1 cut plan - battens and posts (kerf 3 mm; lengths are the long side, "
-                 "angle cuts per cut list)", fontsize=10)
+    ax.set_title("Prototype P1 cut plan - battens and posts (kerf 3 mm; lengths are the long side, angle cuts per cut list)",
+                 fontsize=10)
     pdf.savefig(fig)
     plt.close(fig)
 
 with open(os.path.join(HERE, "cut-plan.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["stock", "id", "part", "length_mm", "width_mm", "x_mm", "y_mm"])
-    w.writerows(rows)
+    w.writerows(out)
 
+for title, _, placed, _ in LAYOUTS:
+    print(f"{title}: {len(placed)} parts")
 for title, bars in BAR_GROUPS:
     print(f"{title}: {len(bars)} bar(s), offcuts {[round(b['left']) for b in bars]}")
-print("all layouts checked: in bounds, no overlap, kerf respected, every CAD part placed")
+print("checked: in bounds, no overlap, kerf respected, every part placed once")

@@ -1,40 +1,48 @@
 # France — liste d'achats locale (fr-FR)
 
-Correspondance entre la [liste générique](../../prototype/p1/shopping-list.md) du prototype P1 et des produits vendus en France. Détail ligne par ligne, avec références et liens : [c1-r1-p1.csv](c1-r1-p1.csv). Monnaie : EUR.
+Correspondance entre la [liste générique](../../prototype/p1/shopping-list.md) du prototype P1 et des produits vendus en France. Détail ligne par ligne, avec enseigne, référence et lien : [c1-r1.1-p1.csv](c1-r1.1-p1.csv). Monnaie : EUR.
 
-**État au 21/12/2026 :** 16 lignes sur 28 ont un produit identifié. Les références Leroy Merlin viennent de l'adresse des fiches produit (le nombre à la fin est la référence). Le site Leroy Merlin refuse les accès automatisés : **aucun prix ni stock n'a été vérifié** (statut `listed`). Il faut contrôler en magasin ou dans l'appli, puis passer la ligne en `verified` avec le prix et la date.
+**État au 21/12/2026 :** 21 articles sur 28 ont un produit identifié. Leroy Merlin d'abord ; quand Leroy Merlin ne l'a pas, une autre enseigne est indiquée (Brico Dépôt, Castorama, Bricomarché, Mr Bricolage, fournisseur pro). Les 7 restants sont des articles courants (peinture, papier abrasif, dalles, paille…) ou introuvables en grande surface (grenouillère inox).
 
-## Points durs en France
+**Prix et stock non vérifiés.** Les sites refusent les accès automatisés : les références viennent des adresses des fiches produit (chez Leroy Merlin, le nombre à la fin de l'adresse est la référence ; ailleurs c'est souvent l'EAN). Vérifier en magasin ou dans l'appli, puis passer la ligne en `verified` avec le prix et la date.
 
-1. **Tasseaux 40 × 40.** Leroy Merlin vend du 38 × 38 brut et du 44 × 44 raboté, pas de 40 × 40. Or l'épaisseur du tasseau fixe l'épaisseur de l'isolant. Il existe du 40 × 40 ailleurs (ex. Mr Bricolage, « latte 40 × 40 sapin traité »). Toujours mesurer : il faut entre 39 et 41 mm.
-2. **Contreplaqué 9 mm.** Leroy Merlin, en ligne, propose 10 mm. Un millimètre de plus change les cotes (le plancher ne rentre plus). Prendre du 9 mm marine/extérieur ailleurs, ou régénérer le CAD.
-3. **XPS 40 mm.** Pas trouvé en ligne chez Leroy Merlin. Castorama et Brico Dépôt vendent du Soprema 125 × 60 × 40, mais à bords feuillurés : prendre les 3 panneaux.
-4. **Lanières PVC.** Rarement en grande surface de bricolage : fournisseurs pro, au mètre.
+## Sections standard utilisées (révision r1.1)
+
+Le design utilise les sections qu'on trouve partout en France :
+
+| Article | Standard France |
+| --- | --- |
+| Tasseau de cadre | raboté 44 × 44 mm, 2,40 m |
+| Tasseau de cales du toit | raboté 27 × 44 mm, 2,40 m |
+| Contreplaqué extérieur | 15 mm (peau extérieure) et 10 mm (peau intérieure, toit) |
+| Isolant | XPS 40 mm, 125 × 60 cm (dans le cadre de 44 mm : 4 mm de lame d'air fermée, voulu) |
+| Pieds | poteau 70 × 70 mm classe 4 |
+| Visserie | inox A2, 4 × 30 / 5 × 50 / 6 × 100 |
 
 ## Bon à savoir
 
-- Leroy Merlin fait la **découpe sur mesure** du contreplaqué (okoumé nautique 15 mm, réf. 62021414). Apporter [cut-plan.pdf](../../prototype/p1/cut-plan.pdf) ou la liste des pièces P01–P60 avec leurs cotes : les découpes biaises et les ouvertures restent à faire chez soi.
-- Visserie : tout en **inox** (A2 ou A4). Les remplacements proposés (Spax 4,5 × 40, Standers 6 × 100…) restent dans les plages acceptées par la liste générique.
-- Ne pas confondre la **colle D3** (résiste à l'humidité) et la **colle PU / D4** (extérieur) : prendre D4 ou PU.
+- Leroy Merlin fait la **découpe sur mesure** du contreplaqué. Apporter [cut-plan.pdf](../../prototype/p1/cut-plan.pdf) : une plaque de 15 mm et une de 10 mm suffisent. Les découpes biaises et les ouvertures restent à faire chez soi.
+- Tasseaux : vérifier au mètre, 43 à 45 mm. Prendre des tasseaux droits et secs.
+- Ne pas confondre la **colle D3** (résiste à l'humidité) et la **colle PU / D4** (extérieur) : prendre PU ou D4.
 
 ## Vocabulaire magasin
 
 | Clé | Demander |
 | --- | --- |
-| PLY15 / PLY9 | Contreplaqué extérieur (CTBX) ou marine, 15 mm / 9 mm |
-| BAT40 / BAT25 | Tasseau (ou latte) 40 × 40 / 25 × 40 |
+| PLY15 / PLY10 | Contreplaqué extérieur (CTBX) ou okoumé extérieur / nautique, 15 mm / 10 mm |
+| BAT44 / BAT27 | Tasseau raboté 44 × 44 / 27 × 44 |
 | POST70 | Poteau 70 × 70 autoclave classe 4 |
-| XPS40 | Polystyrène extrudé (XPS) 40 mm, bords droits |
+| XPS40 | Polystyrène extrudé (XPS) 40 mm |
 | SCR… | Vis bois inox tête fraisée |
 | HINGE | Charnière inox |
 | LATCH | Grenouillère inox |
-| EYE / CHAIN / QLINK | Piton à visser inox / chaîne inox 3 mm / maillon rapide inox |
+| EYE / CHAIN / QLINK | Piton à visser inox / chaîne inox / maillon rapide inox |
 | BRACKET | Équerre inox |
 | GASKET | Joint EPDM adhésif profil P |
 | PVCSTRIP | Lanière PVC souple transparente 200 × 2 mm |
-| LINER | Plaque PP alvéolaire ou PVC expansé 3–5 mm |
+| LINER | Plaque PVC expansé ou PP alvéolaire 3–5 mm |
 | GLUE | Colle bois PU extérieur (D4) |
 
 ## Contribuer
 
-Vous avez trouvé une meilleure référence, un prix, une enseigne plus pratique ? Modifiez la ligne du CSV (date `checked_on` du jour), lancez `python3 sourcing/check_sourcing.py` et proposez une pull request. Règles : [sourcing/README.md](../README.md).
+Meilleure référence, prix vérifié, enseigne plus pratique ? Modifier la ligne du CSV (date `checked_on` du jour), lancer `python3 sourcing/check_sourcing.py` et proposer une pull request. Règles : [sourcing/README.md](../README.md).

@@ -1,6 +1,8 @@
 # C1 parametric CAD — method 1, sealed sandwich panels
 
-Status: draft r1 for design review (gate D). Not a fabrication release.
+Status: draft r1.1 for design review (gate D). Not a fabrication release.
+
+r1.1 (2026-12-21): stock sizes aligned with what DIY stores actually sell in France and most of Europe: planed battens 44 × 44 (core 44 mm, XPS 40 mm inside), inner plywood 10 mm, screen spacers 27 × 44, divider 15 mm. Geometry rules unchanged.
 
 Open [C1.FCStd](C1.FCStd) in FreeCAD 26.3 or later. Edit values in the **Parameters** spreadsheet and recompute (Ctrl+R). Every solid follows the spreadsheet.
 
@@ -11,13 +13,13 @@ Each wall, the floor and the lid are built as a sealed panel before assembly:
 | Layer (outside → inside) | Default |
 | --- | --- |
 | Outer skin, exterior plywood | 15 mm |
-| Perimeter batten frame, thickness = core | 40 × 40 mm |
-| Insulation core, inside the frame | 40 mm |
-| Inner skin, plywood liner | 9 mm |
-| **Panel** | **64 mm** |
+| Perimeter batten frame, thickness = core | 44 × 44 mm (planed) |
+| Insulation inside the frame | XPS 40 mm (4 mm closed air gap) |
+| Inner skin, plywood liner | 10 mm |
+| **Panel** | **69 mm** |
 
 - Every panel edge is a batten. Every opening is framed by two studs, a sill and a head. A cut edge or an opening reveal therefore shows only solid wood.
-- Corners are lapped (the rebate is formed by the panels themselves, no bevel cut): front and rear outer skins cover the side-wall edges; side cores butt against the front/rear outer skins; the floor nests between the wall inner skins. No 45° mitre on a 64 mm panel, which most DIY circular saws cannot cut in one pass.
+- Corners are lapped (the rebate is formed by the panels themselves, no bevel cut): front and rear outer skins cover the side-wall edges; side cores butt against the front/rear outer skins; the floor nests between the wall inner skins. No 45° mitre on a 69 mm panel, which most DIY circular saws cannot cut in one pass.
 - Joints are screwed through wood only: through the side wall end-batten zone into the end battens of the front/rear core, and through the wall bottom battens into the floor battens.
 - Lid is the same sandwich, hinged at the top rear edge. The solar/rain screen sits on three spacer battens (ventilated gap).
 
@@ -48,10 +50,10 @@ Expressions use spreadsheet cell addresses (`Parameters.B5`), not aliases: in Fr
 | Check | Result |
 | --- | --- |
 | No interpenetrating parts, left and right variants | pass |
-| ENV-01: insulation touches no air anywhere (outside, inside, openings, gasket gap) | pass, min. 9 mm wood cover |
+| ENV-01: insulation touches no air anywhere (outside, inside, openings, gasket gap) | pass, min. 10 mm wood cover |
 | Both openings 150 × 170 mm clear, D150 × 300 mm gauge passes (WEL-01) | pass |
 | Roof sweep 0–110° without collision | pass |
-| Wall U-value, information only | ≈ 0.93 W/m²K (battens are 32 % of panel area). 40 mm core kept by decision; a 60 mm core would give ≈ 0.7. |
+| Wall U-value, information only | ≈ 0.89 W/m²K (battens are 35 % of panel area). 40 mm XPS kept by decision. |
 
 ## Not modelled yet
 

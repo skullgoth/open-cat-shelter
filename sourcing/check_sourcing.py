@@ -11,7 +11,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILDS = {"c1-r1-p1": os.path.join(HERE, "..", "prototype", "p1", "shopping-list.csv")}
+BUILDS = {"c1-r1.1-p1": os.path.join(HERE, "..", "prototype", "p1", "shopping-list.csv")}
 COLUMNS = ["key", "qty", "store", "product", "store_ref", "url", "pack", "unit_price",
            "currency", "checked_on", "status", "notes"]
 STATUS = {"verified", "listed", "substitute", "missing"}
