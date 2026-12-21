@@ -1,74 +1,64 @@
-# Prototype P1 — shopping list
+# Prototype P1 — shopping list (generic)
 
-For one module, either exit side. Quantities include a small margin. French store names help in French DIY stores. The full list with the use of each item is in [shopping-list.csv](shopping-list.csv). Prices vary: check locally.
+What one module needs, independent of country, store or language. Each line has a **key** (PLY15, BAT40…). The full list, with what is acceptable as a substitute, is in [shopping-list.csv](shopping-list.csv).
+
+**Where to buy it in your country:** see [sourcing/](../../sourcing/README.md). Each country/language folder maps these keys to real local products, store references, prices and currency. France: [sourcing/fr-FR](../../sourcing/fr-FR/README.md).
 
 ## Wood and insulation
 
-| Qty | What | In store (FR) |
-| ---: | --- | --- |
-| 1 | Exterior plywood 15 mm, 2500 × 1220 | Contreplaqué CTBX 15 mm |
-| 1 | Exterior plywood 9 mm, 2500 × 1220 | Contreplaqué CTBX 9 mm |
-| 8 | Planed batten 40 × 40, 2.4 m (7 + 1 spare) | Tasseau raboté 40 × 40 |
-| 1 | Planed batten 25 × 40 (or 27 × 40), 2.4 m | Tasseau raboté 25 × 40 / 27 × 40 |
-| 1 | Post 70 × 70, ground-contact treated, ≥ 850 mm | Poteau 70 × 70 classe 4 |
-| 3 | XPS board 40 mm, 1250 × 600, straight edges (2 + 1 spare) | Polystyrène extrudé XPS 40 mm, bords droits |
+| Key | Qty | What | Acceptable |
+| --- | ---: | --- | --- |
+| PLY15 | 1 | Exterior plywood 15 mm, 2500 × 1220 | Exterior/marine, 15 mm ±0.5 (other thickness: regenerate CAD) |
+| PLY9 | 1 | Exterior plywood 9 mm, 2500 × 1220 | Exterior/marine, 9 mm ±0.5 (other thickness: regenerate CAD) |
+| BAT40 | 8 | Batten 40 × 40, 2.4 m (7 + 1 spare) | 39–41 mm thick, sets the core (other thickness: regenerate CAD) |
+| BAT25 | 1 | Batten 25 × 40, 2.4 m | 22–30 mm thick |
+| POST70 | 1 | Post 70 × 70, ground-contact treated, ≥ 850 mm | 65–90 mm square |
+| XPS40 | 3 | XPS board 40 mm, 1250 × 600, straight edges (2 + 1 spare) | XPS or PIR, batten thickness or up to 5 mm thinner, never thicker |
 
-Ask the store to cut both plywood sheets following [cut-plan.pdf](cut-plan.pdf) pages 1 and 2: first a full-length rip at 643 mm, then cross-cuts. Keep every offcut. Sloped edges and openings are cut at home.
+Have the store cut both plywood sheets following [cut-plan.pdf](cut-plan.pdf) pages 1–2: first a full-length rip at 643 mm, then cross-cuts. Keep every offcut.
 
-Check before you buy:
+Check before buying: battens straight and 39–41 mm (they set the core thickness); XPS with straight edges, not rebated; plywood exterior grade and flat.
 
-- **Battens:** thickness 39–40 mm, straight, no loose knots. The batten thickness sets the core thickness, so it must match the XPS (40 mm). XPS up to 1 mm proud is fine, it compresses.
-- **XPS:** straight edges. Rebated (stepped) edges waste 15 mm per side and the plan no longer fits on 2 boards; the spare board covers it.
-- **Plywood:** exterior grade (CTBX or equivalent), flat.
+## Screws, stainless, countersunk
 
-## Screws, all stainless A2, countersunk
-
-| Qty | Size | Use |
-| ---: | --- | --- |
-| 300 | 4 × 30 | Skins to battens |
-| 30 | 4 × 40 | Screen spacers, PVC strip clamps |
-| 50 | 4 × 25 | Divider guides, hinges, latches |
-| 40 | 5 × 40 | Leg brackets |
-| 30 | 5 × 50 | Front/rear skins into side walls, hinge packer |
-| 40 | 5 × 90 | Corner joints, walls to floor |
+| Key | Qty | Size | Use |
+| --- | ---: | --- | --- |
+| SCR4x30 | 300 | 4 × 30 | Skins to battens |
+| SCR4x40 | 30 | 4 × 40 | Screen spacers, PVC strip clamps |
+| SCR4x25 | 50 | 4 × 25 | Divider guides, hinges, latches |
+| SCR5x40 | 40 | 5 × 40 | Leg brackets |
+| SCR5x50 | 30 | 5 × 50 | Front/rear skins into side walls, hinge packer |
+| SCR5x90 | 40 | 5 × 90 | Corner joints, walls to floor |
 
 ## Hardware, seals, fittings
 
-| Qty | What | In store (FR) |
-| ---: | --- | --- |
-| 3 | Stainless butt hinge ≈ 75 × 50 mm | Charnière inox 75 mm |
-| 2 | Stainless toggle latch, small | Grenouillère inox |
-| 4 | Stainless eye screw ≈ 5 × 40 | Piton à visser inox |
-| 1 m | Stainless chain 3 mm | Chaîne inox 3 mm |
-| 4 | Stainless quick link 4 mm | Maillon rapide inox |
-| 8 | Stainless angle bracket ≈ 50 × 50 mm | Équerre inox |
-| 3 m | EPDM self-adhesive gasket, P profile 9 mm | Joint EPDM adhésif profil P |
-| 0.5 m | Clear flexible PVC strip 200 × 2 mm | Lanière PVC souple transparente |
-| 1 | Corrugated polypropylene sheet 3–4 mm, ≥ 600 × 450 | Plaque PP alvéolaire |
+| Key | Qty | What |
+| --- | ---: | --- |
+| HINGE | 3 | Stainless butt hinge ≈ 75 × 50 mm |
+| LATCH | 2 | Toggle latch, small, stainless |
+| EYE | 4 | Eye screw ≈ 5 × 40, stainless |
+| CHAIN | 1 m | Chain 3 mm, stainless |
+| QLINK | 4 | Quick link 4 mm, stainless |
+| BRACKET | 8 | Angle bracket ≈ 50 × 50 mm, stainless |
+| GASKET | 3 m | Self-adhesive EPDM gasket, P profile, 9 mm |
+| PVCSTRIP | 0.5 m | Clear flexible PVC strip 200 × 2 mm |
+| LINER | 1 | Corrugated PP sheet 3–4 mm, ≥ 600 × 450 |
 
-## Consumables
+## Consumables, site, tests
 
-| Qty | What | In store (FR) |
-| ---: | --- | --- |
-| 1 | Exterior PU wood glue D4, 750 g | Colle PU D4 |
-| 1 L | Exterior wood paint, water-based, light colour | Peinture bois extérieur, phase aqueuse |
-| 1 set | Sandpaper 80 and 120 | Papier abrasif |
-| 4 | Paving slab ≈ 300 × 300 (optional) | Dalle béton 30 × 30 |
-
-## For the tests
-
-| Qty | What |
-| ---: | --- |
-| 1 | Small bale of straw (paille) |
-| 1 | Cardboard tube Ø150 mm, 300 mm long (tube de coffrage), or a 150 mm disc on a stick |
-| 2 | Temperature/humidity loggers, optional |
-| — | Bathroom scale, garden hose, paper towels, phone camera |
+| Key | Qty | What |
+| --- | ---: | --- |
+| GLUE | 1 | Exterior PU wood glue (D4), 750 g |
+| PAINT | 1 L | Water-based exterior wood paint, light colour |
+| SAND | 1 set | Sandpaper 80 and 120 |
+| SLAB | 4 | Paving slab ≈ 300 × 300 (optional) |
+| STRAW | 1 | Small bale of straw |
+| TUBE150 | 1 | Cardboard tube Ø150 mm, 300 mm long (opening gauge) |
+| LOGGER | 2 | Temperature/humidity loggers (optional) |
 
 ## Tools
 
-Circular saw with guide rail or straight batten (or jigsaw), mitre saw or mitre box, drill-driver, countersink bit, drill bits 3 / 4 / 6 mm, long-blade cutter for XPS, tape measure, square, sliding bevel, 4 clamps, sanding block. Optional: router with 6 mm round-over bit, hand plane.
-
-Safety: glasses, dust mask for sanding, gloves for PU glue.
+Circular saw with guide rail or straight batten (or jigsaw), mitre saw or mitre box, drill-driver, countersink bit, drill bits 3 / 4 / 6 mm, long-blade cutter for XPS, tape measure, square, sliding bevel, 4 clamps, sanding block. Optional: router with 6 mm round-over bit, hand plane. Safety glasses, dust mask, gloves.
 
 ## Not needed (vs CAD BOM)
 

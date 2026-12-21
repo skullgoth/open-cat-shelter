@@ -8,7 +8,7 @@ P1 is the C1 r1 CAD model ([designs/cad](../../designs/cad/README.md)), method 1
 
 | File | Use |
 | --- | --- |
-| [shopping-list.md](shopping-list.md) / [.csv](shopping-list.csv) | What to buy, with quantities and French store names |
+| [shopping-list.md](shopping-list.md) / [.csv](shopping-list.csv) | What to buy, generic (keys, quantities, acceptable substitutes). Local products by country: [sourcing/](../../sourcing/README.md) |
 | [cut-plan.pdf](cut-plan.pdf) / [.csv](cut-plan.csv) | Where every part comes from on each sheet, board and batten |
 | [cut_plan.py](cut_plan.py) | Regenerates the cut plan from `designs/cad/exports/cutlist.csv` and checks it |
 | [build-guide.md](build-guide.md) | Step by step build, 10 stages |

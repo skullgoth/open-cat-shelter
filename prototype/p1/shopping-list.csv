@@ -1,29 +1,29 @@
-item,group,what,french_store_name,spec,qty,unit,used_for,note
-1,Wood,Exterior plywood 15 mm,Contreplaqué CTBX 15 mm,2500 x 1220 mm,1,sheet,"Outer skins, divider, packer, small strips",Ask the store to cut it (cut-plan.pdf sheet 1)
-2,Wood,Exterior plywood 9 mm,Contreplaqué CTBX 9 mm,2500 x 1220 mm,1,sheet,"Inner skins, rain screen",Store cut (cut-plan.pdf sheet 2)
-3,Wood,Planed batten 40 x 40,Tasseau raboté 40 x 40 (pin ou sapin),2400 mm,8,length,Panel frames and opening frames,7 used + 1 spare. Straight and dry. Measure: 39-40 mm wanted
-4,Wood,Planed batten 25 x 40,Tasseau raboté 25 x 40 (27 x 40 OK),2400 mm,1,length,Rain screen spacers,27 mm gives a 27 mm air gap: fine
-5,Wood,"Post 70 x 70, ground contact",Poteau 70 x 70 traité autoclave classe 4,at least 850 mm,1,length,4 legs of 200 mm,Any shorter length sold is fine
-6,Insulation,XPS board 40 mm,"Panneau polystyrène extrudé XPS 40 mm, bords droits",1250 x 600 mm,3,board,Insulation cores,2 used + 1 spare. Straight edges (not rebated)
-7,Screws,Stainless countersunk 4 x 30,Vis inox A2 tête fraisée 4 x 30,,300,pcs,Skins to battens,
-8,Screws,Stainless countersunk 4 x 40,Vis inox A2 tête fraisée 4 x 40,,30,pcs,"Screen spacers, PVC strip clamps",
-9,Screws,Stainless countersunk 4 x 25,Vis inox A2 tête fraisée 4 x 25,,50,pcs,"Divider guides, hinges, latches",Use the hardware's own screws if supplied in stainless
-10,Screws,Stainless countersunk 5 x 40,Vis inox A2 tête fraisée 5 x 40,,40,pcs,Leg brackets,
-11,Screws,Stainless countersunk 5 x 50,Vis inox A2 tête fraisée 5 x 50,,30,pcs,"Front/rear skins into side walls, packer",
-12,Screws,Stainless countersunk 5 x 90,Vis inox A2 tête fraisée 5 x 90,,40,pcs,"Corner joints, walls to floor",
-13,Hardware,Stainless butt hinge about 75 x 50 mm,Charnière inox 75 mm,,3,pcs,Lid,
-14,Hardware,Stainless toggle latch (small),Grenouillère inox,,2,pcs,Lid closed in wind,No padlock eye needed
-15,Hardware,Stainless eye screw about 5 x 40,Piton à visser inox,,4,pcs,Lid stop chains,
-16,Hardware,Stainless chain 3 mm,Chaîne inox 3 mm,,1,m,Lid stop chains (2 x about 400 mm),
-17,Hardware,Stainless quick link 4 mm,Maillon rapide inox 4 mm,,4,pcs,Chain ends,
-18,Hardware,Stainless angle bracket about 50 x 50 x 40 mm,Équerre inox 50 x 50,,8,pcs,Legs to floor,
-19,Seals,"EPDM self-adhesive gasket, P profile 9 mm",Joint EPDM adhésif profil P 9 mm,,3,m,Lid seal (2.6 m),Often sold 2 x 3 m: fine
-20,Fittings,Clear flexible PVC strip 200 x 2 mm,Lanière PVC souple transparente 200 x 2 mm,,0.5,m,Entrance flaps,Cut into 60 mm strips
-21,Fittings,Corrugated polypropylene sheet 3-4 mm,"Plaque polypropylène alvéolaire 3,5 mm",at least 600 x 450 mm,1,sheet,Removable floor liner,Any washable rigid plastic sheet works
-22,Consumables,Exterior PU wood glue D4,Colle polyuréthane D4 extérieur,750 g,1,bottle,All skin-to-batten joints,Wear gloves
-23,Consumables,"Exterior wood paint, water-based, light colour",Peinture bois extérieur phase aqueuse (blanc ou clair),,1,L,"Rain screen, outer faces, edges",Outside only. Inside stays raw
-24,Consumables,Sandpaper 80 and 120,Papier abrasif grain 80 et 120,,1,set,Round edges and openings,
-25,Site,Paving slab about 300 x 300 mm,Dalle béton 30 x 30,,4,pcs,Under the legs,Optional on hard ground
-26,Test,Straw,Paille,,1,small bale,Tests T2 and T7,
-27,Test,Cardboard tube 150 mm,Tube de coffrage carton diamètre 150,300 mm long,1,pcs,Opening gauge (test T2),Or a 150 mm disc on a stick
-28,Test,Temperature / humidity loggers,Thermomètre hygromètre enregistreur,,2,pcs,Test T8 (optional),One inside and one outside in shade
+key,group,what,spec,qty,unit,accepts,used_for,note
+PLY15,Wood,Exterior plywood 15 mm,2500 x 1220 mm,1,sheet,"Exterior or marine plywood, 15 mm (14.5-15.5). Another thickness changes every cut size: set OuterSkin in the CAD and regenerate","Outer skins, divider, packer, small strips",Ask the store to cut it (cut-plan.pdf sheet 1)
+PLY9,Wood,Exterior plywood 9 mm,2500 x 1220 mm,1,sheet,"Exterior or marine plywood, 9 mm (8.5-9.5). Another thickness changes cut sizes: set InnerSkin in the CAD and regenerate","Inner skins, rain screen",Store cut (cut-plan.pdf sheet 2)
+BAT40,Wood,Planed batten 40 x 40,2400 mm,8,length,"Softwood, 39-41 mm thick (sets the core), 40-45 mm wide. Another thickness: set Core and Batten in the CAD and regenerate",Panel frames and opening frames,7 used + 1 spare. Straight and dry. Measure: 39-40 mm wanted
+BAT25,Wood,Planed batten 25 x 40,2400 mm,1,length,"Any batten 22-30 mm thick, 38-45 mm wide",Rain screen spacers,27 mm gives a 27 mm air gap: fine
+POST70,Wood,"Post 70 x 70, ground contact",at least 850 mm,1,length,"Ground-contact treated softwood or durable hardwood, 65-90 mm square",4 legs of 200 mm,Any shorter length sold is fine
+XPS40,Insulation,XPS board 40 mm,1250 x 600 mm,3,board,"XPS or PIR board, same thickness as the battens or up to 5 mm thinner (small closed air gap is fine), never thicker. Not EPS beads, not mineral wool",Insulation cores,2 used + 1 spare. Straight edges (not rebated)
+SCR4x30,Screws,Stainless countersunk 4 x 30,,300,pcs,"Stainless A2 or A4 wood screws, 4-4.5 mm, 30-40 mm, countersunk",Skins to battens,
+SCR4x40,Screws,Stainless countersunk 4 x 40,,30,pcs,"Stainless, 4-4.5 mm, 40 mm","Screen spacers, PVC strip clamps",
+SCR4x25,Screws,Stainless countersunk 4 x 25,,50,pcs,"Stainless, 3.5-4 mm, 20-25 mm","Divider guides, hinges, latches",Use the hardware's own screws if supplied in stainless
+SCR5x40,Screws,Stainless countersunk 5 x 40,,40,pcs,"Stainless, 4.5-5 mm, 35-45 mm",Leg brackets,
+SCR5x50,Screws,Stainless countersunk 5 x 50,,30,pcs,"Stainless, 4.5-5 mm, 45-55 mm","Front/rear skins into side walls, packer",
+SCR5x90,Screws,Stainless countersunk 5 x 90,,40,pcs,"Stainless, 5-6 mm, 90-100 mm (tip must stay inside the 40 mm batten: max 100 mm)","Corner joints, walls to floor",
+HINGE,Hardware,Stainless butt hinge about 75 x 50 mm,,3,pcs,"3 stainless butt hinges 60-100 mm long, or one stainless piano hinge 600-700 mm",Lid,
+LATCH,Hardware,Stainless toggle latch (small),,2,pcs,Any stainless or galvanised draw/toggle latch,Lid closed in wind,No padlock eye needed
+EYE,Hardware,Stainless eye screw about 5 x 40,,4,pcs,"Stainless or galvanised eye screw, 4-6 mm",Lid stop chains,
+CHAIN,Hardware,Stainless chain 3 mm,,1,m,Stainless chain 2-4 mm or stainless wire rope with clamps,Lid stop chains (2 x about 400 mm),
+QLINK,Hardware,Stainless quick link 4 mm,,4,pcs,Stainless quick links or shackles matching the chain,Chain ends,
+BRACKET,Hardware,Stainless angle bracket about 50 x 50 x 40 mm,,8,pcs,"Stainless or galvanised angle bracket, legs 40-60 mm",Legs to floor,
+GASKET,Seals,"EPDM self-adhesive gasket, P profile 9 mm",,3,m,"Self-adhesive EPDM or silicone P or D profile, 9-10 mm wide, 4-6 mm high",Lid seal (2.6 m),Often sold 2 x 3 m: fine
+PVCSTRIP,Fittings,Clear flexible PVC strip 200 x 2 mm,,0.5,m,"Clear flexible PVC strip curtain, 2-3 mm",Entrance flaps,Cut into 60 mm strips
+LINER,Fittings,Corrugated polypropylene sheet 3-4 mm,at least 600 x 450 mm,1,sheet,"Any washable rigid plastic sheet 3-5 mm (corrugated PP, foamed PVC)",Removable floor liner,Any washable rigid plastic sheet works
+GLUE,Consumables,Exterior PU wood glue D4,750 g,1,bottle,"One-part polyurethane wood glue, exterior (EN 204 D4)",All skin-to-batten joints,Wear gloves
+PAINT,Consumables,"Exterior wood paint, water-based, light colour",,1,L,"Water-based exterior wood paint or stain, light colour for the screen","Rain screen, outer faces, edges",Outside only. Inside stays raw
+SAND,Consumables,Sandpaper 80 and 120,,1,set,,Round edges and openings,
+SLAB,Site,Paving slab about 300 x 300 mm,,4,pcs,,Under the legs,Optional on hard ground
+STRAW,Test,Straw,,1,small bale,,Tests T2 and T7,
+TUBE150,Test,Cardboard tube 150 mm,300 mm long,1,pcs,,Opening gauge (test T2),Or a 150 mm disc on a stick
+LOGGER,Test,Temperature / humidity loggers,,2,pcs,,Test T8 (optional),One inside and one outside in shade

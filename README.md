@@ -32,6 +32,7 @@ The first revision is designed in **metric units**, with dimensions in millimetr
 - [Roadmap](docs/roadmap.md)
 - [Verification and testing plan](docs/testing.md)
 - [Prototype P1 build pack](prototype/p1/README.md): shopping list, cut plan, build guide, test protocol
+- [Local sourcing by country and language](sourcing/README.md): real products, store references and prices, filled in by the community
 - [Contributing](CONTRIBUTING.md)
 
 ## License
