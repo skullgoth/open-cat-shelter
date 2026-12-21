@@ -1,5 +1,5 @@
 PASS [left exit] no interpenetrating parts: max common volume 0.00 mm3 
-PASS [left exit] ENV-01 insulation enclosed (min wood cover to any air): 10.0 mm (Lid - insulation)
+PASS [left exit] ENV-01 insulation enclosed (min wood cover to any air): 10.0 mm (Front wall - insulation)
 PASS [left exit] front opening clear 150x170 through wall: clear
 PASS [left exit] side opening clear 150x170 through wall: clear
 PASS [left exit] front gauge D150x300 passes (WEL-01): clear
@@ -11,7 +11,7 @@ PASS [left exit] demounted body: insulation enclosed: min cover 10.0 mm
 PASS [left exit] demounted floor + legs: insulation enclosed: min cover 10.0 mm
 PASS [left exit] body lifts straight off the floor (divider and baffles out): max 0.0 mm3 
 PASS [right exit (mirrored)] no interpenetrating parts: max common volume 0.00 mm3 
-PASS [right exit (mirrored)] ENV-01 insulation enclosed (min wood cover to any air): 10.0 mm (Lid - insulation)
+PASS [right exit (mirrored)] ENV-01 insulation enclosed (min wood cover to any air): 10.0 mm (Front wall - insulation)
 PASS [right exit (mirrored)] front opening clear 150x170 through wall: clear
 PASS [right exit (mirrored)] side opening clear 150x170 through wall: clear
 PASS [right exit (mirrored)] front gauge D150x300 passes (WEL-01): clear
@@ -22,4 +22,4 @@ PASS [right exit (mirrored)] demounted lid: insulation enclosed: min cover 10.0 
 PASS [right exit (mirrored)] demounted body: insulation enclosed: min cover 10.0 mm
 PASS [right exit (mirrored)] demounted floor + legs: insulation enclosed: min cover 10.0 mm
 PASS [right exit (mirrored)] body lifts straight off the floor (divider and baffles out): max 0.0 mm3 
-PASS ENV-01 wall U-value estimate (info; 40 mm XPS kept by decision 2026-12-21): U = 0.81 W/m2K (wood fraction 24 %, insulated path 0.61, batten path 1.43)
+PASS ENV-01 wall U-value estimate (info; 40 mm XPS kept by decision 2026-12-21): U = 0.80 W/m2K (wood fraction 23 %, insulated path 0.61, batten path 1.43)
