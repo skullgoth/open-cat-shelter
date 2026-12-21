@@ -1,0 +1,36 @@
+# Roadmap
+
+The project is developed in revisions, with no build-ready label before verification.
+
+## Phase 0 — Define
+
+- [x] Name and public repository.
+- [x] Choose strong reciprocity for the hardware design license.
+- [x] Set English, metric-first and optional electronics/printing direction.
+- [ ] Confirm site measurements and access.
+- [ ] Review numbered requirements.
+- [ ] Agree acceptance criteria and preferred CAD source format.
+
+## Phase 1 — Design
+
+- [ ] Compare original render concepts of the four-season premium module.
+- [ ] Select mirrored entrance orientation, roof and maintenance mechanism.
+- [ ] Parametric metric CAD, dimensioned drawings, sections and exploded assembly.
+- [ ] Exact stock dimensions, BOM, cut lists, hardware and cut optimization.
+- [ ] Review build access, clearances, tolerances, drainage, ventilation and animal safety.
+
+## Phase 2 — Build and verify
+
+- [ ] Construct one passive prototype with conventional methods.
+- [ ] Inspect exits, stability, rain resistance, cleaning and insulation enclosure.
+- [ ] Test weather exposure and compare indoor/outdoor temperature and humidity.
+- [ ] Document issues and revise design.
+- [ ] Validate separately any printed or heated accessories before use.
+- [ ] Publish a tagged build-ready revision only when verified requirements are met.
+
+## Phase 3 — Community evolution
+
+- [ ] Publish editable CAD source plus interoperable exports and printable optional parts.
+- [ ] Add monitoring examples and anonymized prototype observations.
+- [ ] Welcome regional BOMs and validated alternative materials.
+- [ ] Consider independent US customary variant, with actual stock sizes and verified fit.

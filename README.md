@@ -1,26 +1,43 @@
 # OpenCatShelter
 
-Open design. Safe shelter. Every season.
+**Open design. Safe shelter. Every season.**
 
-OpenCatShelter is an early-stage community hardware project for a modular, four-season outdoor shelter for community cats. It prioritizes animal welfare, long-term maintenance, passive thermal performance and repeatable construction with readily available materials.
+An open hardware project for a modular, four-season outdoor shelter for community cats. Designed for animal welfare, long-term maintenance, passive thermal performance and repeatable construction with readily available materials.
 
-## Project status
+## Status
 
-**Concept / pre-prototype.** No build-ready drawings, validated thermal performance or safety certification exist yet. Do not treat draft dimensions or illustrations as construction instructions.
+🚧 **Concept / pre-prototype.** No build-ready drawings, tested thermal performance, or safety certification yet. Draft dimensions are design targets, not construction instructions. A first physical prototype must be validated before we publish a build-ready revision.
 
-## Design direction
+## Core design
 
-- Compact, single-module wooden shelter with two unobstructed exits: one on the front and one on a side.
-- Raised, insulated floor; insulated walls and roof; sloped weatherproof roof; accessible interior.
-- Passive protection from rain, wind, cold and summer heat; optional removable seasonal features.
-- A complete, usable base shelter without electricity, cameras, heating or a 3D printer.
-- Optional heated floor, optional monitoring, and optional printable accessories.
-- Metric specifications first (mm for dimensions, °C for temperatures). Imperial/US customary documentation may be added later as a separately checked variant.
-- English documentation and community collaboration through GitHub issues and pull requests.
+- Compact single-cat module with two independent, unobstructed exits: one front, one side; mirrored left/right layouts.
+- Raised insulated floor, insulated walls and roof, sloped rain-shedding roof, and easy access for cleaning.
+- Passive winter insulation and summer shade/ventilation; protected removable seasonal accessories.
+- Complete and usable without electricity, a camera, heating, or a 3D printer.
 
-The goal is to publish editable design files, build instructions, bills of materials, and results from real-world prototype tests. Suggestions and questions are welcome via [issues](https://github.com/skullgoth/open-cat-shelter/issues).
+### Optional extensions
 
-## Licensing
+- Animal-safe heated floor (with an appropriate heating product and independent safety protections).
+- Indoor or outdoor monitoring, temperature and humidity sensors, and optional Home Assistant / Frigate integration. Tapo C120 is a candidate, not a dependency.
+- Printable mounts, vent covers, cable guides and other replaceable non-essential accessories, alongside non-printed alternatives.
 
-The project intends to use appropriate open hardware, documentation and software licenses. The final licensing choices are pending; a public repository is not itself a license. Do not assume permission to redistribute or manufacture from unpublished or unlicensed design files.
+### Units and language
 
+The first revision is designed in **metric units**, with dimensions in millimetres and temperatures in °C. A future US customary variant is welcome, but nominal lumber sizes and manufacturing tolerances must be engineered and verified separately. English is the project's working language.
+
+## Documentation
+
+- [Design requirements](docs/requirements.md)
+- [Roadmap](docs/roadmap.md)
+- [Verification and testing plan](docs/testing.md)
+- [Contributing](CONTRIBUTING.md)
+
+## License
+
+The project's original hardware design source and associated design/build documentation are licensed under the [CERN Open Hardware Licence Version 2 – Strongly Reciprocal (CERN-OHL-S-2.0)](LICENSE). See [NOTICE](NOTICE.md) for scope and source location. Software licensing will be specified before software is introduced. Third-party material remains subject to its own terms.
+
+OpenCatShelter is an independent project. Neither CERN nor any equipment manufacturer endorses it.
+
+## Get involved
+
+Open an [issue](https://github.com/skullgoth/open-cat-shelter/issues) with a design suggestion, build experience, or measured observation. Please identify a design revision when reporting prototype results.
