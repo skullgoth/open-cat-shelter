@@ -59,11 +59,12 @@ def check_variant(tag):
     gauge_r = 75.0
     fr = Part.makeBox(ew - 0.2, T + 2, eh - 0.2, App.Vector(fx + 0.1, -1, ez + 0.1))
     sd = Part.makeBox(T + 2, ew - 0.2, eh - 0.2, App.Vector(sx - 1, sy + 0.1, ez + 0.1))
-    cf = Part.makeCylinder(gauge_r - 0.1, 300, App.Vector(fx + ew / 2, -1, ez + gauge_r), App.Vector(0, 1, 0))
+    front_len = T + v("EntryDepth") - v("GuideW") - v("SlotPlay") - 1  # up to the baffle rail: the front opening faces the baffle by design
+    cf = Part.makeCylinder(gauge_r - 0.1, front_len, App.Vector(fx + ew / 2, -1, ez + gauge_r), App.Vector(0, 1, 0))
     dirx = 1 if sx < W / 2 else -1
     cs = Part.makeCylinder(gauge_r - 0.1, 300, App.Vector(sx + (T if dirx < 0 else 0) - dirx, sy + ew / 2, ez + gauge_r), App.Vector(dirx, 0, 0))
     for nm, tool in (("front opening clear 150x170 through wall", fr), ("side opening clear 150x170 through wall", sd),
-                     ("front gauge D150x300 passes (WEL-01)", cf), ("side gauge D150x300 passes (WEL-01)", cs)):
+                     (f"front gauge D150 passes to the baffle ({front_len:.0f} mm, WEL-01)", cf), ("side gauge D150x300 passes (WEL-01)", cs)):
         hit = [o.Label for o in body if o.Shape.common(tool).Volume > 0.5]
         rec(f"[{tag}] {nm}", not hit, ", ".join(hit) or "clear")
     # opening reveals are wood: faces of the clear opening box touch only wood (implied by ENV-01) - report reveal cover

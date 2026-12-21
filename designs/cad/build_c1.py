@@ -36,11 +36,11 @@ PARAMETERS = (
     ("Insulation", "40 mm", "Insulation board inside the core (XPS 40 mm); a core thicker than the board leaves a closed air gap"),
     ("InnerSkin", "10 mm", "Inner plywood liner; 10 mm = standard okoume/exterior thickness in France (rev r1.1)"),
     ("Batten", "44 mm", "Batten face width; battens are Core x Batten (planed 44x44)"),
-    ("GroundClearance", "200 mm", "Floor underside above ground (ENV-02)"),
+    ("GroundClearance", "120 mm", "Floor underside above ground = leg length (r2: 120, owner decision)"),
     ("Leg", "70 mm", "Square leg section [guess]"),
     ("EntryWidth", "180 mm", "Clear opening width (r2, owner decision 180 x 200)"),
     ("EntryHeight", "200 mm", "Clear opening height (r2, owner decision)"),
-    ("EntrySill", "88 mm", "Opening bottom above finished floor; r2 = 2 x Batten so the sill batten sits on the wall bottom batten (keeps straw in)"),
+    ("EntrySill", "0 mm", "Opening bottom above finished floor; r2 = flush with the floor (owner decision), the wall bottom batten is cut at the opening"),
     ("CornerOffset", "88 mm", "Front opening: inside corner to opening edge; min 2 x Batten so jamb studs clear the corner battens"),
     ("FrontOverhang", "40 mm", "Lid overhang at front [guess]"),
     ("RearOverhang", "15 mm", "Lid overhang at rear [guess]"),
@@ -258,7 +258,9 @@ def end_wall(key, label, y_outer, y_core, y_inner, top_bot, opening):
         is_ = cut(f"{n}Inner", is_, FRONT_OPEN)
     part(is_, "inner", label, f"{label} - inner skin", g)
     bats = []
-    b = box(f"{n}BattenBottom", "Wall", y_core, "FloorTop", "ClearWidth", "Core", B, parent=g)
+    b = box(f"{n}BattenBottomRaw" if opening else f"{n}BattenBottom", "Wall", y_core, "FloorTop", "ClearWidth", "Core", B, hidden=opening)
+    if opening:
+        b = cut(f"{n}BattenBottom", b, FRONT_OPEN)
     bats.append(part(b, "batten", label, f"{label} - batten bottom", g))
     raw = box(f"{n}BattenTopRaw", "Wall", y_core, top_bot, "ClearWidth", "Core", "200 mm", hidden=True)
     bats.append(part(cut(f"{n}BattenTop", raw, ABOVE0), "batten", label, f"{label} - batten top (bevelled)", g))
@@ -270,8 +272,6 @@ def end_wall(key, label, y_outer, y_core, y_inner, top_bot, opening):
         for side, x in (("A", f"FrontEntryX - {B}"), ("B", "FrontEntryX + EntryWidth")):
             b = box(f"{n}Stud{side}", x, y_core, f"FloorTop + {B}", B, "Core", h)
             bats.append(part(b, "batten", label, f"{label} - opening stud {side}", g))
-        b = box(f"{n}Sill", "FrontEntryX", y_core, f"EntryZ - {B}", "EntryWidth", "Core", B)
-        bats.append(part(b, "batten", label, f"{label} - opening sill", g))
         b = box(f"{n}Head", "FrontEntryX", y_core, "EntryZ + EntryHeight", "EntryWidth", "Core", B)
         bats.append(part(b, "batten", label, f"{label} - opening head", g))
     env = box(f"{n}CoreEnv", "Wall", y_core, "FloorTop", "ClearWidth", "Core", f"{top_bot} - FloorTop", hidden=True)
@@ -295,7 +295,7 @@ def side_wall(key, label, x_outer, x_core, x_inner, right):
     part(is_, "inner", label, f"{label} - inner skin", g)
     L = "Depth - 2 * OuterSkin"
     bats = []
-    b = box(f"{n}BattenBottom", x_core, "OuterSkin", "FloorTop", "Core", L, B)
+    b = cut(f"{n}BattenBottom", box(f"{n}BattenBottomRaw", x_core, "OuterSkin", "FloorTop", "Core", L, B, hidden=True), SIDE_OPEN)
     bats.append(part(b, "batten", label, f"{label} - batten bottom", g))
     raw = cut(f"{n}BattenTopA", box(f"{n}BattenTopRaw", x_core, "OuterSkin", "FloorTop", "Core", L, TALL, hidden=True), ABOVE0, hidden=True)
     bats.append(part(cut(f"{n}BattenTop", raw, BELOW_TB), "batten", label, f"{label} - batten top (sloped)", g))
@@ -314,7 +314,6 @@ def side_entry_frame(g_left, g_right):
     for s, y in (("A", f"SideEntryY - {B}"), ("B", "SideEntryY + EntryWidth")):
         raw = box(f"SideStud{s}Raw", "SideCoreX", y, f"FloorTop + {B}", "Core", B, TALL, hidden=True)
         bats.append(part(cut(f"SideStud{s}", raw, ABOVE_TB), "batten", label, f"Side opening stud {s}", g))
-    bats.append(part(box("SideSill", "SideCoreX", "SideEntryY", f"EntryZ - {B}", "Core", "EntryWidth", B), "batten", label, "Side opening sill", g))
     bats.append(part(box("SideHead", "SideCoreX", "SideEntryY", "EntryZ + EntryHeight", "Core", "EntryWidth", B), "batten", label, "Side opening head", g))
     return bats
 
