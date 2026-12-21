@@ -26,6 +26,48 @@ Build a compact, independent shelter for a visiting adult community cat in a tem
 | DOC-02 | Future US customary variant may be added but must account for actual local stock dimensions, hardware and tolerances, not round a metric cut list. | Separate BOM and fit/assembly validation when developed. |
 | DOC-03 | For every shelter concept, show all four combinations of the optional camera (present or absent) and removable internal wind baffle (present or absent). Show the base layout and clearly label concept images vs CAD renders. | Inspect the four views for consistent geometry, clear exits and correct option combinations. |
 
+## Acceptance criteria — draft r0
+
+Gate: **D** = design review (CAD/docs), **P** = unoccupied prototype test. No live animal is a test instrument. This is a shelter for community cats, not a house: criteria are practical checks, not building-code thresholds.
+
+| ID | Gate | Pass criteria |
+| --- | --- | --- |
+| WEL-01 | D, P | Both openings keep about 150 × 170 mm clear passage, in both mirror variants, with PVC strips, divider and straw fitted. Nothing on either opening can latch or lock. No dead-end vestibule. |
+| WEL-02 | P | Hand check: no sharp edges, screw tips, exposed insulation or cables reachable by the cat. |
+| WEL-03 | P | With accessories removed or unplugged, the shelter works as before. |
+| WEL-04 | D, P | Divider lifts in and out by hand. Pass-through near the front is open. Each half reaches its own exit. |
+| ENV-01 | D, P | Floor, walls and lower roof insulated. **Insulation is never exposed, inside or outside**: every face, edge, joint and opening of the 3-layer sandwich is closed by solid material through the panel joinery, not by tape or sealant alone. After rain exposure the insulation is dry. |
+| ENV-02 | P | Floor about 200 mm off the ground. Does not tip when pushed by hand, roof open or closed. Feet don't sit in standing water. |
+| ENV-03 | P | Hose test: no water reaches the bedding. Runoff falls away from both openings and the fence/shed. |
+| ENV-04 | P | In shade during warm weather, inside is not noticeably hotter than outside, and no persistent condensation. Log temperature/RH if a sensor is available. |
+| ENV-05 | P | Straw can be changed easily by one person. Straw stays clear of both openings. |
+| MNT-01 | D, P | Roof opens wide enough to clean and stays open on a mechanical stop, not friction alone. Floor liner lifts out. Latch holds the roof closed in wind. |
+| MNT-02 | P | Flaps, seals, liner, divider and solar screen can be replaced with basic tools without breaking anything. |
+| MNT-03 | D | Buildable from DIY-store stock with common hand/power tools, no printed parts. |
+| DOC-01 | D | Repo has editable source, STEP, dimensioned drawings in mm, cut list, BOM, assembly and maintenance notes. |
+| DOC-02 | D | Out of scope for r0. Criterion when started: separate BOM from US actual stock sizes plus a fit check, no converted metric list. |
+| DOC-03 | D | Four configuration views (camera ±, baffle ±) rendered from the same CAD model, labeled "CAD render" vs "concept image", base layout shown, both exits visible. |
+
+
+Optional modules (HEAT, MON, PRINT) follow [testing.md](testing.md); numeric thresholds are deferred until a product is chosen.
+
+## CAD source format
+
+**FreeCAD native `.FCStd`, parametric via a Spreadsheet of named parameters, current stable FreeCAD 26.3 (Dec 2026); record the exact version in the repo.**
+
+Publish alongside each revision: STEP (`.step`) for interoperability, PDF + DXF drawings (TechDraw), CSV cut list/BOM.
+
+Why:
+- Open source, free, cross-platform: matches CERN-OHL-S "preferred form for modification".
+- Parametric: mirror variant, panel thickness, insulation thickness driven from one sheet.
+- Produces dimensioned 2D drawings natively (DOC-01), which OpenSCAD/CadQuery do not.
+
+Rejected:
+- Onshape/Fusion: proprietary, account-bound source.
+- OpenSCAD / CadQuery / build123d: diff-friendly text, but no proper drawings, and higher barrier for woodworker contributors. Could be reconsidered if Git diffing matters more than drawings.
+
+Mitigations for FreeCAD's binary format: one file per assembly level, parameters also exported as CSV for reviewable diffs, STEP committed for each revision.
+
 ## Provisional dimensions (not released for fabrication)
 
 | Parameter | Target |
@@ -62,5 +104,5 @@ Candidate accessories: camera bracket, removable ventilation grille, cable guide
 - Final wall/floor/roof stack, roof geometry, thermal bridging and moisture management.
 - Safe holding mechanism and weather seal for the maintenance opening.
 - Clear opening sizes, mirror layout, optional baffle and seasonal vent details.
-- CAD tool and source format; material availability and verified retail stock.
+- Material availability and verified retail stock.
 - Heating module choice and manufacturer-specific requirements; acceptance thresholds for thermal monitoring.
