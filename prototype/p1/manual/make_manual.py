@@ -411,7 +411,28 @@ def fuse(labels):
 # prototype hardware (build guide)
 REAR_TOP = SOLIDS["Rear wall - outer skin"].Shape.BoundBox.ZMax
 PACKER = box(0, D, REAR_TOP - 60, W, 15, 60)
-HINGES = [box(x - 37, D + 15, REAR_TOP - 25, 75, 2, 50) for x in (100, W / 2, W - 100)]
+HINGE_X = (150, W / 2, W - 150)
+HL = 80  # lift-off hinge (paumelle) length along its pin
+
+
+def paumelle(xc):
+    """Lift-off hinge, open flat: lower leaf on the packer, knuckle on the packer top line,
+    upper leaf (goes on the lid) standing up. Pin sticks out on the right, the same on all three.
+    Returns (shape, screw points of the lower leaf)."""
+    y0, zk = D + 15, REAR_TOP
+    knuckle = prism(V(xc - HL / 2, y0 + 5, zk), V(1, 0, 0), 5, HL, 12)
+    pin = prism(V(xc + HL / 2, y0 + 5, zk), V(1, 0, 0), 2, 8, 8)
+    low = box(xc - HL / 2, y0, zk - 40, HL, 2, 40)
+    up = box(xc - HL / 2, y0, zk, HL, 2, 40)
+    sh = knuckle.fuse([pin, low, up]).removeSplitter()
+    pts = []
+    for dx in (-25, 0, 25):
+        for z, leaf in ((zk - 22, low), (zk + 22, up)):
+            sh = sh.cut(hole(V(xc + dx, y0 + 2, z), V(0, -1, 0)))
+        pts.append((V(xc + dx, y0 + 2, zk - 22), V(0, -1, 0)))
+    return sh, pts
+
+
 xm = W / 2
 GUIDE_LABELS = [l for l in DIV if l.startswith("Divider guide")]
 SLOT = par("DividerThk") + 2 * par("SlotPlay")
@@ -530,6 +551,7 @@ def leg_brackets(cx, cy):
 
 
 LEG_HW = {(cx, cy): leg_brackets(cx, cy) for cx in (0, 1) for cy in (0, 1)}
+HINGES = [paumelle(x) for x in HINGE_X]
 BRACKETS = [p for v in LEG_HW.values() for p in v[0]]
 LEG_AT = {(0, 0): "Leg FL", (1, 0): "Leg FR", (0, 1): "Leg RL", (1, 1): "Leg RR"}
 
@@ -693,11 +715,23 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
 
     # 9 gasket + packer + hinges (from behind)
     def s9(ax):
+        ax.set_position((0.03, 0.05, 0.47, 0.82))
         scene(ax, VIEW_BACK, ctx=BODY + LEGS,
               new=[("X01", PACKER.copy(), FILL["extra"], V(0, 200, 0))] +
-                  screws_at([(V(x, D + 15, REAR_TOP - 30), V(0, -1, 0)) for x in lin(60, W - 60, 6)], 5, 50, 90, V(0, 200, 0)) + [("", h.copy(), FILL["hw"], V(0, 320, 0)) for h in HINGES] +
+                  screws_at([(V(x, D + 15, REAR_TOP - 30), V(0, -1, 0)) for x in lin(60, W - 60, 6)], 5, 50, 90, V(0, 200, 0)) + [("paumelle" if i == 0 else "", h.copy(), FILL["hw"], V(0, 320, 0)) for i, (h, _) in enumerate(HINGES)] +
+                  [it for _, pts in HINGES for it in screws_at(pts, 4, 25, 70, V(0, 320, 0))] +
                   [("", g.copy(), (0.25, 0.25, 0.25), V(0, 0, 120)) for g in GASKET])
-    page(pdf, step(), "X01 + EPDM", s9, side=hw_list(("screw", 50, 5, 6), ("text", "▭ × 3"), ("screw", 25, 4, 18)))
+        # detail: one paumelle, large, the two halves lifted apart along the pin
+        dax = ax.figure.add_axes((0.51, 0.30, 0.22, 0.40))
+        xc, y0, zk = HINGE_X[0], D + 15, REAR_TOP
+        clip_low = box(xc - 60, y0 - 1, zk - 50, 120, 20, 50)
+        h = HINGES[0][0]
+        low = h.common(clip_low)
+        up = h.cut(clip_low)
+        scene(dax, View(150, 20), new=[("", low, FILL["hw"], V(0, 0, 0)), ("", up, FILL["hw"], V(35, 0, 0))], labels=False)
+        dax.set_title("pin leaf on the packer, lid leaf slides off the pin", fontsize=8)
+    page(pdf, step(), "X01 + EPDM", s9, side=hw_list(("screw", 50, 5, 6), ("text", "paumelle × 3\n(lift-off hinge)\npins all on the\nsame side →"), ("screw", 25, 4, "3 × 3"), ("text", "↔ 150 from each\nside, 1 in the middle")),
+         note="Packer X01 on the rear wall, then 3 lift-off hinges with their lower leaf on it. The upper leaf goes on the lid at the next step (3 more screws each).")
 
     # 10 lid
     def s10(ax):
