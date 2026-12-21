@@ -79,6 +79,30 @@ def check_variant(tag):
                         worst, at = vol, (ang, r.Label, b.Label)
     P.set("OpenAngle", "0 deg"); doc.recompute()
     rec(f"[{tag}] roof sweep 0-110 deg without collision", worst < 1.0, f"max {worst:.1f} mm3 {at or ''}")
+    # 5 demountable (r2): lid, body and floor + legs come apart, each still keeps its insulation enclosed
+    WALLS = ("Front wall", "Rear wall", "Left wall", "Right wall", "Side opening framing")
+    loose = lambda o: o.Label.startswith(("Divider panel", "Baffle L", "Baffle R"))
+    groups = {"lid": [o for o in ps if o.BomPanel in ("Roof lid", "Roof screen")],
+              "body": [o for o in ps if o.BomPanel in WALLS or (o.BomPanel in ("Divider", "Baffles") and "guide" in o.Label)],
+              "floor + legs": [o for o in ps if o.BomPanel in ("Floor", "Legs") or "rail" in o.Label]}
+    for gname, objs in groups.items():
+        shapes = [o.Shape for o in objs]
+        bb = Part.makeCompound(shapes).BoundBox
+        air = Part.makeBox(bb.XLength + 200, bb.YLength + 200, bb.ZLength + 200,
+                           App.Vector(bb.XMin - 100, bb.YMin - 100, bb.ZMin - 100)).cut(shapes)
+        ds = [o.Shape.distToShape(air)[0] for o in objs if o.BomRole == "insulation"]
+        rec(f"[{tag}] demounted {gname}: insulation enclosed", min(ds) > 1.0, f"min cover {min(ds):.1f} mm")
+    worst = 0.0; at = None
+    base = groups["floor + legs"]
+    for dz in range(5, 401, 15):
+        for b in groups["body"]:
+            sh = b.Shape.copy(); sh.translate(App.Vector(0, 0, dz))
+            for f in base:
+                if sh.BoundBox.intersect(f.Shape.BoundBox):
+                    vol = sh.common(f.Shape).Volume
+                    if vol > worst:
+                        worst, at = vol, (dz, b.Label, f.Label)
+    rec(f"[{tag}] body lifts straight off the floor (divider and baffles out)", worst < 1.0, f"max {worst:.1f} mm3 {at or ''}")
     return ps
 
 
