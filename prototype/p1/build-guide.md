@@ -2,6 +2,8 @@
 
 Builds one C1 r1.1 module from the [shopping list](shopping-list.md) and the [cut plan](cut-plan.pdf). About two weekends for one person, plus paint drying. Part ids refer to the drawing sheets in [C1-drawings.pdf](../../designs/cad/exports/C1-drawings.pdf) (one sheet per panel). Choices that differ from the CAD are listed in the [README](README.md) (D1–D5).
 
+Start with the picture manual, [manual/assembly-manual.pdf](manual/assembly-manual.pdf): one page per step, drawn from the CAD. This text gives the measurements and checks behind each picture.
+
 **The one rule:** insulation is never exposed. Each panel is a closed box (outer plywood, batten frame, XPS, inner plywood) before it meets any other panel. Every edge and every opening shows wood only.
 
 ## General rules
