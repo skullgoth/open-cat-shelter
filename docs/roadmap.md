@@ -8,7 +8,7 @@ The project is developed in revisions, with no build-ready label before verifica
 - [x] Choose strong reciprocity for the hardware design license.
 - [x] Set English, metric-first and optional electronics/printing direction.
 - [ ] Confirm site measurements and access.
-- [ ] Review numbered requirements and research.
+- [ ] Review numbered requirements.
 - [ ] Agree acceptance criteria and preferred CAD source format.
 
 ## Phase 1 — Design
