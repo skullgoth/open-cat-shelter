@@ -49,7 +49,7 @@ Gate: **D** = design review (CAD/docs), **P** = unoccupied prototype test. No li
 | DOC-03 | D | Four configuration views (camera ±, baffle ±) rendered from the same CAD model, labeled "CAD render" vs "concept image", base layout shown, both exits visible. |
 
 
-Optional modules (HEAT, MON, PRINT) follow [testing.md](testing.md); numeric thresholds are deferred until a product is chosen.
+Optional modules (HEAT, MON, PRINT) follow the common-sense rules in [testing.md](testing.md).
 
 ## CAD source format
 
@@ -105,4 +105,4 @@ Candidate accessories: camera bracket, removable ventilation grille, cable guide
 - Safe holding mechanism and weather seal for the maintenance opening.
 - Clear opening sizes, mirror layout, optional baffle and seasonal vent details.
 - Material availability and verified retail stock.
-- Heating module choice and manufacturer-specific requirements; acceptance thresholds for thermal monitoring.
+- Heating module choice and manufacturer-specific requirements.

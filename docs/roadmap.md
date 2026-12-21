@@ -22,11 +22,10 @@ The project is developed in revisions, with no build-ready label before verifica
 ## Phase 2 — Build and verify
 
 - [ ] Construct one passive prototype with conventional methods. Build pack: [prototype/p1](../prototype/p1/README.md).
-- [ ] Inspect exits, stability, rain resistance, cleaning and insulation enclosure.
-- [ ] Test weather exposure and compare indoor/outdoor temperature and humidity.
+- [ ] Tick the common-sense checks ([testing.md](testing.md)): insulation hidden, exits clear, nothing sharp, lid, stability, dry after rain.
 - [ ] Document issues and revise design.
 - [ ] Validate separately any printed or heated accessories before use.
-- [ ] Publish a tagged build-ready revision only when verified requirements are met.
+- [ ] Publish a tagged build-ready revision once the prototype passes the checks and its issues are fixed.
 
 ## Phase 3 — Community evolution
 
