@@ -604,30 +604,56 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
         scene(ax, VIEW, ctx=[], new=BODY + LEGS + LID + SCREEN, labels=False, arrows=False)
     page(pdf, None, "OpenCatShelter  C1 r2  ·  P1", cover)
 
-    # 1 panel build, shown on the front wall
-    batt = [l for l in FRONT if role(l) == "batten"]
-    def s1(ax):
-        scene(ax, VIEW_IN, ctx=["Front wall - outer skin"], new=batt, offset=V(0, 160, 0))
-    page(pdf, step(), f"{pid('Front wall - outer skin')} + {len(batt)} × 44×44", s1,
-         side=hw_list(("glue",), ("drill", 3), ("screw", 30, 4, "≈40"), ("text", "↔ 150")))
-
-    def s2(ax):
-        scene(ax, VIEW_IN, ctx=["Front wall - outer skin"] + batt, new=["Front wall - insulation"], offset=V(0, 160, 0))
-    page(pdf, step(), f"XPS 40  {pid('Front wall - insulation')}", s2, side=hw_list(("text", "40 + 4 = 44"), ("glue",)))
-
-    def s3(ax):
-        yi = SOLIDS["Front wall - inner skin"].Shape.BoundBox.YMax
+    # 1-18 each panel is built the same way: frame on the outer skin, XPS in the bays, inner skin screwed on
+    def skin_screws(inner, outer, battens):
+        sk = S(inner)
+        oc = center(S(outer))
+        face = max((f for f in sk.Faces if f.normalAt(*f.ParameterRange[::2]).dot(f.CenterOfMass - oc) > 0), key=lambda f: f.Area)
+        n = face.normalAt(*face.ParameterRange[::2])
+        p0 = face.CenterOfMass
         pts = []
-        for l in batt:
-            b = SOLIDS[l].Shape.BoundBox
-            if b.XLength >= b.ZLength:
-                pts += [(V(x, yi, b.Center.z), V(0, -1, 0)) for x in lin(b.XMin + 25, b.XMax - 25, max(2, round(b.XLength / 150) + 1))]
-            else:
-                pts += [(V(b.Center.x, yi, z), V(0, -1, 0)) for z in lin(b.ZMin + 25, b.ZMax - 25, max(2, round(b.ZLength / 150) + 1))]
-        scene(ax, VIEW_IN, ctx=["Front wall - outer skin", "Front wall - insulation"] + batt,
-              new=[("P12", S("Front wall - inner skin"), (1, 1, 1), V(0, 160, 0))] + screws_at(pts, 4, 30, 90, V(0, 160, 0)))
-    page(pdf, step(), pid("Front wall - inner skin"), s3,
-         side=hw_list(("glue",), ("screw", 30, 4, "≈40"), ("text", "↔ 150"), ("foam",)))
+        for l in battens:
+            for so in SOLIDS[l].Shape.Solids:
+                e = max(so.Edges, key=lambda e: e.Length)
+                u = e.Vertexes[1].Point - e.Vertexes[0].Point
+                L = u.Length
+                u.normalize()
+                c = so.CenterOfMass
+                for t in lin(-L / 2 + 25, L / 2 - 25, max(2, round(L / 150) + 1)):
+                    q = c + u * t
+                    q = q + n * (p0 - q).dot(n)
+                    pts.append((q, n * -1))
+        return pts
+
+    PANEL_BUILD = [("Front wall", FRONT, VIEW_IN, V(0, 160, 0)),
+                   ("Rear wall", REAR, View(-30, 30), V(0, -160, 0)),
+                   ("Left wall", LEFT, View(60, 30), V(160, 0, 0)),
+                   ("Right wall", RIGHT, View(-120, 30), V(-160, 0, 0)),
+                   ("Floor", FLOOR, View(-35, 55), V(0, 0, 160)),
+                   ("Lid", LID, View(-35, -45), V(0, 0, -160))]
+    for name, labels, view, off in PANEL_BUILD:
+        outer = next(l for l in labels if role(l) == "outer")
+        inner = next(l for l in labels if role(l) == "inner")
+        batt = [l for l in labels if role(l) == "batten"]
+        ins = [l for l in labels if role(l) == "insulation"]
+        nb = sum(len(SOLIDS[l].Shape.Solids) for l in batt)
+        pts = skin_screws(inner, outer, batt)
+        ns = len(pts)
+        upside = " · upside down" if name == "Lid" else ""
+
+        def f1(ax, outer=outer, batt=batt, view=view, off=off):
+            scene(ax, view, ctx=[outer], new=batt, offset=off)
+        page(pdf, step(), f"{name}{upside}  ·  {pid(outer)} + {nb} × 44×44", f1,
+             side=hw_list(("glue",), ("drill", 3), ("screw", 30, 4, f"≈{ns}"), ("text", "from the outer face\n↔ 150")))
+
+        def f2(ax, outer=outer, batt=batt, ins=ins, view=view, off=off):
+            scene(ax, view, ctx=[outer] + batt, new=ins, offset=off)
+        page(pdf, step(), f"{name}  ·  XPS 40  {', '.join(pid(l) for l in ins)}", f2, side=hw_list(("text", "40 + 4 = 44"), ("glue",)))
+
+        def f3(ax, outer=outer, batt=batt, ins=ins, inner=inner, view=view, off=off, pts=pts):
+            scene(ax, view, ctx=[outer] + ins + batt,
+                  new=[(pid(inner), S(inner), (1, 1, 1), off)] + screws_at(pts, 4, 30, 90, off))
+        page(pdf, step(), f"{name}  ·  {pid(inner)}", f3, side=hw_list(("glue",), ("screw", 30, 4, f"≈{ns}"), ("text", "↔ 150"), ("foam",)))
 
     # 4 the six panels
     def s4(ax):
