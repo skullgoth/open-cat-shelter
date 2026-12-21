@@ -28,7 +28,6 @@ The first revision is designed in **metric units**, with dimensions in millimetr
 ## Documentation
 
 - [Design requirements](docs/requirements.md)
-- [Research and references](docs/research.md)
 - [Roadmap](docs/roadmap.md)
 - [Verification and testing plan](docs/testing.md)
 - [Contributing](CONTRIBUTING.md)
