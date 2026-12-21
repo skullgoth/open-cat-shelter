@@ -424,11 +424,30 @@ LEG = 70.0
 BT = 3.0  # bracket plate thickness
 
 
+def prism(p0, d, r, length, n=10):
+    """Faceted cylinder from p0 along unit vector d."""
+    a = V(1, 0, 0) if abs(d.x) < 0.9 else V(0, 1, 0)
+    u = d.cross(a)
+    u.normalize()
+    w = d.cross(u)
+    pts = [p0 + u * (r * math.cos(2 * math.pi * k / n)) + w * (r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(d * length)
+
+
+def screw(p0, d):
+    """Countersunk screw 5 x 40: head at p0 (on the plate face), shank along d."""
+    return prism(p0 - d * 2, d, 5, 2).fuse(prism(p0, d, 2.5, 40)).removeSplitter()
+
+
+def hole(p0, d):
+    return prism(p0 - d * 5, d, 2.8, 20)
+
+
 def leg_brackets(cx, cy):
     """Two L brackets on the inner faces of the leg at corner (cx, cy) in {0, 1}, with their 4 + 4 screws.
     Vertical leaf on the leg, horizontal leaf under the floor, kept within the leg width so the floor
     screws land in the floor batten. Returns (plates, screws); a screw is (shape, pull direction)."""
-    plates, screws = [], []
+    plates, screws, holes = [], [], []
     x0 = 0 if cx == 0 else W - LEG
     y0 = 0 if cy == 0 else D - LEG
     sx = 1 if cx == 0 else -1  # towards the inside
@@ -441,10 +460,12 @@ def leg_brackets(cx, cy):
             hor = box(fx if sx > 0 else fx - 40, ya, G - BT, 40, 40, BT)
             for z in (G - 30, G - 16):  # into the leg, along -sx
                 p0 = V(fx + sx * BT, ya + 20, z)
-                screws.append((Part.makeCylinder(2.5, 40, p0, V(-sx, 0, 0)).fuse(Part.makeCone(5, 2.5, 3, p0, V(-sx, 0, 0))), V(sx, 0, 0)))
+                screws.append((screw(p0, V(-sx, 0, 0)), V(sx, 0, 0)))
+                holes.append(hole(p0, V(-sx, 0, 0)))
             for d in (14, 30):  # up into the floor batten
                 p0 = V(fx + sx * d, ya + 20, G - BT)
-                screws.append((Part.makeCylinder(2.5, 40, p0, V(0, 0, 1)).fuse(Part.makeCone(5, 2.5, 3, p0, V(0, 0, 1))), V(0, 0, -1)))
+                screws.append((screw(p0, V(0, 0, 1)), V(0, 0, -1)))
+                holes.append(hole(p0, V(0, 0, 1)))
         else:
             fy = y0 + LEG if sy > 0 else y0
             xa = x0 + 15
@@ -452,11 +473,17 @@ def leg_brackets(cx, cy):
             hor = box(xa, fy if sy > 0 else fy - 40, G - BT, 40, 40, BT)
             for z in (G - 30, G - 16):
                 p0 = V(xa + 20, fy + sy * BT, z)
-                screws.append((Part.makeCylinder(2.5, 40, p0, V(0, -sy, 0)).fuse(Part.makeCone(5, 2.5, 3, p0, V(0, -sy, 0))), V(0, sy, 0)))
+                screws.append((screw(p0, V(0, -sy, 0)), V(0, sy, 0)))
+                holes.append(hole(p0, V(0, -sy, 0)))
             for d in (14, 30):
                 p0 = V(xa + 20, fy + sy * d, G - BT)
-                screws.append((Part.makeCylinder(2.5, 40, p0, V(0, 0, 1)).fuse(Part.makeCone(5, 2.5, 3, p0, V(0, 0, 1))), V(0, 0, -1)))
-        plates.append(vert.fuse(hor).removeSplitter())
+                screws.append((screw(p0, V(0, 0, 1)), V(0, 0, -1)))
+                holes.append(hole(p0, V(0, 0, 1)))
+        pl = vert.fuse(hor).removeSplitter()
+        for h in holes:
+            pl = pl.cut(h)
+        plates.append(pl)
+        holes = []
     return plates, screws
 
 
@@ -562,7 +589,7 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
         for sh, pull in scr:
             pv = flip(Part.makeLine(V(0, 0, 0), pull)).Vertexes  # direction after the flip
             d = pv[1].Point - pv[0].Point
-            nd.append(("", flip(sh), (0.55, 0.55, 0.6), d * 55))
+            nd.append((" ", flip(sh), (0.6, 0.6, 0.66), d * 60))
         scene(dax, View(40, 32), ctx=ctx, new=nd, labels=False)
         dax.set_title("1 leg = 2 brackets, 8 screws", fontsize=9)
     page(pdf, step(), f"{pid('Floor - outer skin (underside)')} upside down + 70×70 × 4", s5,
