@@ -420,16 +420,57 @@ LINERS = [box(WALL + 2, NEST_Y0, par("FloorTop"), LINER_W, LINER_D, 4),
           box(W - WALL - 2 - LINER_W, NEST_Y0, par("FloorTop"), LINER_W, LINER_D, 4)]
 
 
-def bracket(xc, yc, sx, sy):
-    """L bracket under the floor at a leg's inner faces."""
-    t = 3
-    return [box(xc, yc, G - 40, t if sx else 40, 40 if sx else t, 40),
-            box(xc, yc, G - t, 40 if sx else 40, 40, t)]
+LEG = 70.0
+BT = 3.0  # bracket plate thickness
 
 
-BRACKETS = []
-for (lx, ly) in ((70, 15), (15, 70), (W - 70 - 3, 15), (W - 55, 70), (70, D - 55), (15, D - 70 - 3), (W - 73, D - 55), (W - 55, D - 73)):
-    BRACKETS.append(box(lx, ly, G - 40, 3 if lx in (70, W - 73) else 40, 40 if lx in (70, W - 73) else 3, 40))
+def leg_brackets(cx, cy):
+    """Two L brackets on the inner faces of the leg at corner (cx, cy) in {0, 1}, with their 4 + 4 screws.
+    Vertical leaf on the leg, horizontal leaf under the floor, kept within the leg width so the floor
+    screws land in the floor batten. Returns (plates, screws); a screw is (shape, pull direction)."""
+    plates, screws = [], []
+    x0 = 0 if cx == 0 else W - LEG
+    y0 = 0 if cy == 0 else D - LEG
+    sx = 1 if cx == 0 else -1  # towards the inside
+    sy = 1 if cy == 0 else -1
+    for along in ("x", "y"):  # bracket on the leg face normal to x, then to y
+        if along == "x":
+            fx = x0 + LEG if sx > 0 else x0  # inner face x
+            ya = y0 + 15
+            vert = box(fx if sx > 0 else fx - BT, ya, G - 40, BT, 40, 40)
+            hor = box(fx if sx > 0 else fx - 40, ya, G - BT, 40, 40, BT)
+            for z in (G - 30, G - 16):  # into the leg, along -sx
+                p0 = V(fx + sx * BT, ya + 20, z)
+                screws.append((Part.makeCylinder(2.5, 40, p0, V(-sx, 0, 0)).fuse(Part.makeCone(5, 2.5, 3, p0, V(-sx, 0, 0))), V(sx, 0, 0)))
+            for d in (14, 30):  # up into the floor batten
+                p0 = V(fx + sx * d, ya + 20, G - BT)
+                screws.append((Part.makeCylinder(2.5, 40, p0, V(0, 0, 1)).fuse(Part.makeCone(5, 2.5, 3, p0, V(0, 0, 1))), V(0, 0, -1)))
+        else:
+            fy = y0 + LEG if sy > 0 else y0
+            xa = x0 + 15
+            vert = box(xa, fy if sy > 0 else fy - BT, G - 40, 40, BT, 40)
+            hor = box(xa, fy if sy > 0 else fy - 40, G - BT, 40, 40, BT)
+            for z in (G - 30, G - 16):
+                p0 = V(xa + 20, fy + sy * BT, z)
+                screws.append((Part.makeCylinder(2.5, 40, p0, V(0, -sy, 0)).fuse(Part.makeCone(5, 2.5, 3, p0, V(0, -sy, 0))), V(0, sy, 0)))
+            for d in (14, 30):
+                p0 = V(xa + 20, fy + sy * d, G - BT)
+                screws.append((Part.makeCylinder(2.5, 40, p0, V(0, 0, 1)).fuse(Part.makeCone(5, 2.5, 3, p0, V(0, 0, 1))), V(0, 0, -1)))
+        plates.append(vert.fuse(hor).removeSplitter())
+    return plates, screws
+
+
+LEG_HW = {(cx, cy): leg_brackets(cx, cy) for cx in (0, 1) for cy in (0, 1)}
+BRACKETS = [p for v in LEG_HW.values() for p in v[0]]
+LEG_AT = {(0, 0): "Leg FL", (1, 0): "Leg FR", (0, 1): "Leg RL", (1, 1): "Leg RR"}
+
+
+def flip(shape):
+    """Floor laid upside down: half turn about the module's long axis, at floor height."""
+    sh = shape.copy()
+    sh.rotate(V(W / 2, D / 2, G), V(1, 0, 0), 180)
+    return sh
+
 
 FE = SOLIDS["Front wall - outer skin"].Shape.BoundBox
 FX = par("FrontEntryX")
@@ -502,13 +543,31 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
         scene(ax, VIEW, new=sh, arrows=False)
     page(pdf, step(), "× 6", s4, side=hw_list(("foam",)))
 
-    # 5 floor + legs (floor upside down)
+    # 5 floor + legs: the floor is laid upside down, legs and brackets are screwed on its underside
     def s5(ax):
-        scene(ax, VIEW_LOW, ctx=FLOOR, new=[(pid(l), S(l), (0.96, 0.92, 0.85), V(0, 0, -180)) for l in LEGS] +
-              [("", b.copy(), FILL["hw"], V(0, 0, -120)) for b in BRACKETS])
-    page(pdf, step(), f"{pid('Floor - outer skin (underside)')} + 70×70 × 4", s5,
-         side=hw_list(("text", "∟ × 8"), ("screw", 40, 5, 32), ("text", "20 … 55 ↔")),
-         note="Legs flush with the module's outer faces (15 mm proud of the floor edge). Brackets within the leg width: their floor screws land in the floor batten.")
+        ax.set_position((0.03, 0.05, 0.45, 0.82))
+        up = V(0, 0, 1)
+        new = []
+        for k, l in LEG_AT.items():
+            new.append((pid(l), flip(S(l)), (0.96, 0.92, 0.85), up * 200))
+            new += [("", flip(p), FILL["hw"], up * 110) for p in LEG_HW[k][0]]
+        scene(ax, View(-30, 55), ctx=[("", flip(S(l))) for l in FLOOR], new=new)
+        # detail: one corner, real size, screws pulled out along their axis
+        dax = ax.figure.add_axes((0.47, 0.10, 0.27, 0.74))
+        clip = box(-5, -5, G - 60, 170, 170, 200)
+        ctx = [("", flip(S(l).common(clip))) for l in FLOOR]
+        plates, scr = LEG_HW[(0, 0)]
+        nd = [("P72", flip(S("Leg FL")), (0.96, 0.92, 0.85), V(0, 0, 0))]
+        nd += [("", flip(p), FILL["hw"], V(0, 0, 0)) for p in plates]
+        for sh, pull in scr:
+            pv = flip(Part.makeLine(V(0, 0, 0), pull)).Vertexes  # direction after the flip
+            d = pv[1].Point - pv[0].Point
+            nd.append(("", flip(sh), (0.55, 0.55, 0.6), d * 55))
+        scene(dax, View(40, 32), ctx=ctx, new=nd, labels=False)
+        dax.set_title("1 leg = 2 brackets, 8 screws", fontsize=9)
+    page(pdf, step(), f"{pid('Floor - outer skin (underside)')} upside down + 70×70 × 4", s5,
+         side=hw_list(("text", "∟ × 8"), ("screw", 40, 5, 32), ("text", "4 into the leg\n4 into the floor\nper leg"), ("text", "leg 15 proud of\nthe floor edges")),
+         note="Floor upside down. Each leg: 2 angle brackets on its two inner faces, one leaf on the leg, one on the floor. Keep the brackets within the leg width: the floor screws land in the floor batten.")
 
     # 6 rear wall stands on the floor (not screwed to it)
     def s6(ax):
