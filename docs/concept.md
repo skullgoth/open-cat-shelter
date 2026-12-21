@@ -16,7 +16,7 @@ A fixed double roof plus a full-width front service door was considered. It offe
 
 ![C1 shelter, closed and open](../designs/renders/c1-concept.png)
 
-AI-generated concept illustration, not CAD, not to scale and not a manufacturing guide. It communicates the intended access, roof geometry and optional camera. Opening proportions, actual hinges and stay, feet, fasteners, finishes, tray, seals, vent details, and clearances are not engineering specifications. The drawing omits the optional weather flaps and detailed drip control.
+AI-generated concept illustration, not CAD, not to scale and not a manufacturing guide. It communicates the intended access, roof geometry and optional camera. Opening proportions, actual hinges and stay, feet, fasteners, finishes, tray, seals, vent details, and clearances are not engineering specifications. Clear flexible PVC strips are shown at both exterior entrances. Detailed drip control is omitted.
 
 ## Configuration comparison
 
@@ -29,7 +29,7 @@ AI-generated concept illustration, not CAD, not to scale and not a manufacturing
 | Bottom left | No | Yes |
 | Bottom right | Yes | Yes |
 
-All four configurations share the same passive enclosure, roof, insulation and two escape routes. The optional camera and baffle are independent; either can be fitted or removed without changing the base structure. The short removable baffle is a wind deflector behind the front opening, not a division into separate sleeping compartments. Keep generous space around its free end and both exits; verify the clearance, camera field of view, stability, attachment and cleaning with bedding installed. Its geometry will be decided in CAD, not from this render.
+All four configurations share the same passive enclosure, roof, insulation and two escape routes. The optional camera and baffle are independent; either can be fitted or removed without changing the base structure. The removable baffle runs down the center from front to back and divides the floor into left and right sleeping areas. A low pass-through near the front end connects the two areas. The left area offers shelter from a front draft, and the right area offers shelter from a draft entering the left-side opening. Check the pass-through and both exits with bedding installed, along with camera coverage, divider attachment and cleaning access. Final geometry will be resolved in CAD.
 
 The AI-generated images are concept illustrations; minor differences in finishes, opening proportions, and depicted roof hardware are not meaningful specifications.
 
@@ -54,23 +54,23 @@ Body footprint assumes the side and front/rear wall stacks have the same thickne
 
 ## Layout
 
-Left-exit variant, top view (not to scale). Mirror it for a right-exit module.
+Left-exit variant without the removable divider, top view (not to scale). Mirror it for a right-exit module.
 
 ```text
              REAR — CLOSED
         +--------------------------+
         | optional monitoring      |
         | mount                    |
- SIDE   :                          |  CLOSED
- EXIT <-:      sleeping area       |  SIDE
-        |                          |
-        |                          |
+        |                          |  CLOSED
+        |      sleeping area       |  SIDE
+ SIDE   :                          |
+ EXIT <-:                          |
         +-------------------+   +--+
                             ^   ^
                            FRONT ENTRY
 ```
 
-The two entrances are on adjacent faces, away from the same corner. Keep the whole floor navigable. A removable partial wind baffle is an optional accessory, not a permanent divider or single-route vestibule. Both openings remain usable without flaps, power, or accessories. The exterior approach to both openings must remain clear even when placed next to a fence or shed. A removable, stable broad landing/step may be useful for less agile cats; it must not obstruct either escape route.
+The front entrance stays on the right, and the opening on the left side wall sits toward the front corner. The two entrances lead into opposite sides of the module when the divider is fitted. Clear flexible PVC strips hang at both exterior openings. Both exits remain usable with the strips fitted or removed, and without power. The exterior approach to both openings must remain clear even when placed next to a fence or shed. A removable, stable broad landing/step may be useful for less agile cats; it must not obstruct either escape route.
 
 ## Shell and thermal concept
 

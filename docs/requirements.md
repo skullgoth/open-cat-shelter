@@ -13,7 +13,7 @@ Build a compact, independent shelter for a visiting adult community cat in a tem
 | WEL-01 | Two independent, permanently usable openings on front and free side. No locks, check valves, narrow dead-end vestibules or other trapping mechanisms. Mirror layout for left/right siting. | Inspect both paths, including with flaps and bedding in place. |
 | WEL-02 | Rounded, smooth surfaces; no exposed sharp fasteners, insulation, accessible electrical cables or entanglement hazards. | Visual and tactile inspection before animal access. |
 | WEL-03 | No dependency on electricity or electronics for safe exit, weather protection, or normal use. | Disconnect all accessories and verify normal passive functions. |
-| WEL-04 | Compact sleeping space for an adult cat, out of direct drafts, with an optional removable partial wind baffle that never obstructs either route; the base has no internal partition. | Verify usable clearance and routes on prototype. |
+| WEL-04 | Compact sleeping space for an adult cat, out of direct drafts, with an optional full-depth removable center divider and a low pass-through near the front. Both exits remain independently usable. | Verify the pass-through and both exit routes with PVC strips and bedding fitted. |
 | ENV-01 | Insulated floor, walls and roof; durable inner liner covers insulation. | Inspect assembly and cross sections; check moisture after exposure. |
 | ENV-02 | Raised base with stable feet and no contact with persistent ground moisture. | Check stability and clearance on representative substrate. |
 | ENV-03 | Monopitch water-shedding roof with protected ventilation, overhangs, drip control and drainage away from openings, shed and fence. | Hose/rain test while unoccupied; inspect interior and supports. |
