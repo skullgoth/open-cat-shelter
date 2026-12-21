@@ -102,6 +102,13 @@ Lid open. Every guide and rail is a 15 mm plywood strip 30 mm wide, screwed with
 
 PVC strips, 4 per entrance, each 60 × 225 mm, bottom corners rounded with scissors. Hang them outside, overlapping 15 mm, top 30 mm clamped under bar X02/X03 (240 × 30, 15 mm ply) just above the entrance, 3 screws 4 × 40 through the bar into the head batten. Bottoms 10 mm above the threshold. They swing both ways: nothing latches (WEL-01).
 
+## Stage 8b — Optional printed parts
+
+Files and print settings: [designs/printed](../../designs/printed/README.md). PETG or ASA, never PLA.
+
+1. **Entrance canopies** (2): lay the back plate on the front face of the clamp bar X02 / X03, roof up and pointing out, holes on the bar's holes. Replace the three 4 × 40 screws by 4 × 60: canopy, bar, strips and skin, into the head batten.
+2. **Leg feet** (4): best fitted at stage 3, floor upside down. Push one on each leg end, one 3.5 × 20 screw through each side hole. The shelter stands 6 mm higher.
+
 ## Stage 9 — Finish and safety pass
 
 1. Sand every reachable edge round (≈ 3 mm), entrance edges more (≈ 6 mm), inside and out. 80 then 120 grit.

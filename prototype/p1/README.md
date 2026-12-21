@@ -19,9 +19,10 @@ P1 is the C1 r2 CAD model ([designs/cad](../../designs/cad/README.md)), method 1
 | [shopping-list.pdf](shopping-list.pdf) / [.xlsx](shopping-list.xlsx) / [.md](shopping-list.md) | What to buy, generic (keys, quantities, acceptable substitutes). Local products by country: [sourcing/](../../sourcing/README.md) |
 | [cut-plan.pdf](cut-plan.pdf) / [.xlsx](cut-plan.xlsx) | Where every part comes from on each sheet, board and batten |
 | [cut_plan.py](cut_plan.py) | Regenerates the cut plan from `designs/cad/exports/cutlist.xlsx` and checks it |
-| [manual/assembly-manual.pdf](manual/assembly-manual.pdf) | **Picture assembly manual**, 20 steps, almost no text (drawn from the CAD by [make_manual.py](manual/make_manual.py)) |
+| [manual/assembly-manual.pdf](manual/assembly-manual.pdf) | **Picture assembly manual**, 36 steps (each of the six panels built step by step), top views with dimensions in mm for the inside parts, almost no text (drawn from the CAD by [make_manual.py](manual/make_manual.py)) |
 | [build-guide.md](build-guide.md) | Same build in words, with every measurement and check |
 | [checks.md](checks.md) | Common-sense checks before the first cat |
+| [designs/printed](../../designs/printed/README.md) | **Optional** 3D-printed parts: entrance canopies (rain) and leg feet (ground water) |
 
 Part ids (P01–P75) are the CAD cut list ids, shown on the drawing sheets of [C1-drawings.pdf](../../designs/cad/exports/C1-drawings.pdf). X01–X03 are small prototype additions cut from offcuts.
 

@@ -604,30 +604,56 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
         scene(ax, VIEW, ctx=[], new=BODY + LEGS + LID + SCREEN, labels=False, arrows=False)
     page(pdf, None, "OpenCatShelter  C1 r2  ·  P1", cover)
 
-    # 1 panel build, shown on the front wall
-    batt = [l for l in FRONT if role(l) == "batten"]
-    def s1(ax):
-        scene(ax, VIEW_IN, ctx=["Front wall - outer skin"], new=batt, offset=V(0, 160, 0))
-    page(pdf, step(), f"{pid('Front wall - outer skin')} + {len(batt)} × 44×44", s1,
-         side=hw_list(("glue",), ("drill", 3), ("screw", 30, 4, "≈40"), ("text", "↔ 150")))
-
-    def s2(ax):
-        scene(ax, VIEW_IN, ctx=["Front wall - outer skin"] + batt, new=["Front wall - insulation"], offset=V(0, 160, 0))
-    page(pdf, step(), f"XPS 40  {pid('Front wall - insulation')}", s2, side=hw_list(("text", "40 + 4 = 44"), ("glue",)))
-
-    def s3(ax):
-        yi = SOLIDS["Front wall - inner skin"].Shape.BoundBox.YMax
+    # 1-18 each panel is built the same way: frame on the outer skin, XPS in the bays, inner skin screwed on
+    def skin_screws(inner, outer, battens):
+        sk = S(inner)
+        oc = center(S(outer))
+        face = max((f for f in sk.Faces if f.normalAt(*f.ParameterRange[::2]).dot(f.CenterOfMass - oc) > 0), key=lambda f: f.Area)
+        n = face.normalAt(*face.ParameterRange[::2])
+        p0 = face.CenterOfMass
         pts = []
-        for l in batt:
-            b = SOLIDS[l].Shape.BoundBox
-            if b.XLength >= b.ZLength:
-                pts += [(V(x, yi, b.Center.z), V(0, -1, 0)) for x in lin(b.XMin + 25, b.XMax - 25, max(2, round(b.XLength / 150) + 1))]
-            else:
-                pts += [(V(b.Center.x, yi, z), V(0, -1, 0)) for z in lin(b.ZMin + 25, b.ZMax - 25, max(2, round(b.ZLength / 150) + 1))]
-        scene(ax, VIEW_IN, ctx=["Front wall - outer skin", "Front wall - insulation"] + batt,
-              new=[("P12", S("Front wall - inner skin"), (1, 1, 1), V(0, 160, 0))] + screws_at(pts, 4, 30, 90, V(0, 160, 0)))
-    page(pdf, step(), pid("Front wall - inner skin"), s3,
-         side=hw_list(("glue",), ("screw", 30, 4, "≈40"), ("text", "↔ 150"), ("foam",)))
+        for l in battens:
+            for so in SOLIDS[l].Shape.Solids:
+                e = max(so.Edges, key=lambda e: e.Length)
+                u = e.Vertexes[1].Point - e.Vertexes[0].Point
+                L = u.Length
+                u.normalize()
+                c = so.CenterOfMass
+                for t in lin(-L / 2 + 25, L / 2 - 25, max(2, round(L / 150) + 1)):
+                    q = c + u * t
+                    q = q + n * (p0 - q).dot(n)
+                    pts.append((q, n * -1))
+        return pts
+
+    PANEL_BUILD = [("Front wall", FRONT, VIEW_IN, V(0, 160, 0)),
+                   ("Rear wall", REAR, View(-30, 30), V(0, -160, 0)),
+                   ("Left wall", LEFT, View(60, 30), V(160, 0, 0)),
+                   ("Right wall", RIGHT, View(-120, 30), V(-160, 0, 0)),
+                   ("Floor", FLOOR, View(-35, 55), V(0, 0, 160)),
+                   ("Lid", LID, View(-35, -45), V(0, 0, -160))]
+    for name, labels, view, off in PANEL_BUILD:
+        outer = next(l for l in labels if role(l) == "outer")
+        inner = next(l for l in labels if role(l) == "inner")
+        batt = [l for l in labels if role(l) == "batten"]
+        ins = [l for l in labels if role(l) == "insulation"]
+        nb = sum(len(SOLIDS[l].Shape.Solids) for l in batt)
+        pts = skin_screws(inner, outer, batt)
+        ns = len(pts)
+        upside = " · upside down" if name == "Lid" else ""
+
+        def f1(ax, outer=outer, batt=batt, view=view, off=off):
+            scene(ax, view, ctx=[outer], new=batt, offset=off)
+        page(pdf, step(), f"{name}{upside}  ·  {pid(outer)} + {nb} × 44×44", f1,
+             side=hw_list(("glue",), ("drill", 3), ("screw", 30, 4, f"≈{ns}"), ("text", "from the outer face\n↔ 150")))
+
+        def f2(ax, outer=outer, batt=batt, ins=ins, view=view, off=off):
+            scene(ax, view, ctx=[outer] + batt, new=ins, offset=off)
+        page(pdf, step(), f"{name}  ·  XPS 40  {', '.join(pid(l) for l in ins)}", f2, side=hw_list(("text", "40 + 4 = 44"), ("glue",)))
+
+        def f3(ax, outer=outer, batt=batt, ins=ins, inner=inner, view=view, off=off, pts=pts):
+            scene(ax, view, ctx=[outer] + ins + batt,
+                  new=[(pid(inner), S(inner), (1, 1, 1), off)] + screws_at(pts, 4, 30, 90, off))
+        page(pdf, step(), f"{name}  ·  {pid(inner)}", f3, side=hw_list(("glue",), ("screw", 30, 4, f"≈{ns}"), ("text", "↔ 150"), ("foam",)))
 
     # 4 the six panels
     def s4(ax):
@@ -764,19 +790,74 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
     page(pdf, step(), f"{pid('Screen spacer L')}–{pid('Screen sheet')[1:]}", s11,
          side=hw_list(("screw", 40, 4, 15), ("screw", 30, 4, 12)))
 
+    # ---- dimensioned plan (top view, lid off), mm
+    def dim(ax, p, q, off, text, vertical=False):
+        (x1, y1), (x2, y2) = p, q
+        ox, oy = off
+        for (x, y) in (p, q):
+            ax.plot([x, x + ox], [y, y + oy], color="#777777", lw=0.5)
+        a, b = (x1 + ox, y1 + oy), (x2 + ox, y2 + oy)
+        ax.annotate("", xy=a, xytext=b, arrowprops=dict(arrowstyle="<|-|>", lw=0.8, color=INK, shrinkA=0, shrinkB=0,
+                                                         mutation_scale=7))
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        ax.text(mx, my, text, fontsize=8.5, weight="bold", ha="center", va="center", rotation=90 if vertical else 0,
+                bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none"))
+
+    def plan(new, ctx=(), dims=(), title=""):
+        def f(ax):
+            ax.set_position((0.02, 0.05, 0.36, 0.82))
+            pax = ax.figure.add_axes((0.37, 0.10, 0.37, 0.76))
+            pax.add_patch(Rectangle((0, 0), W, D, fc=(0.93, 0.85, 0.70), ec=INK, lw=0.8))
+            pax.add_patch(Rectangle((WALL, WALL), W - 2 * WALL, D - 2 * WALL, fc="white", ec=INK, lw=0.8))
+            # entrances
+            pax.add_patch(Rectangle((FX, 0), EW, WALL, fc="white", ec="white"))
+            sx_ = 0 if par("MirrorSide") == 0 else W - WALL
+            pax.add_patch(Rectangle((sx_, SY), WALL, EW, fc="white", ec="white"))
+            for l, fc, ls in [(l, (0.85, 0.85, 0.85), "-") for l in ctx] + [(l, FILL["extra"], "-") for l in new]:
+                b = SOLIDS[l].Shape.BoundBox
+                pax.add_patch(Rectangle((b.XMin, b.YMin), b.XLength, b.YLength, fc=fc, ec=INK, lw=1.2 if l in new else 0.5, ls=ls))
+            for d in dims:
+                dim(pax, *d)
+            pax.text(W / 2, -95, "FRONT", ha="center", fontsize=8, weight="bold")
+            pax.set_xlim(-140, W + 140)
+            pax.set_ylim(-140, D + 160)
+            pax.set_aspect("equal")
+            pax.axis("off")
+            pax.set_title(title or "top view, mm", fontsize=9)
+        return f
+
+    def bb(l):
+        return SOLIDS[l].Shape.BoundBox
+
     # baffles: guides on the side walls, rails on the floor, then the baffles drop in
     VIEW_TOP = View(-25, 70)
     bfix = [(pid(l) if l.endswith(" F") else "", S(l), FILL["extra"], V(0, 0, 330)) for l in BAF_FIX]
     bfix += [it for l in BAF_FIX for it in screws_at(strip_pts(l), 4, 25, 60, V(0, 0, 330))]
 
+    gLF, rLF, rLR = bb("Baffle guide L F"), bb("Baffle floor rail L F"), bb("Baffle floor rail L R")
+    rRF = bb("Baffle floor rail R F")
+    slot_y = (gLF.YMax + bb("Baffle guide L R").YMin) / 2
+
     def sb1(ax):
+        plan(BAF_FIX, dims=[((WALL, WALL), (WALL, slot_y), (-110, 0), f"{slot_y - WALL:g}", True),
+                            ((W - WALL, WALL), (W - WALL, slot_y), (110, 0), f"{slot_y - WALL:g}", True),
+                            ((WALL, rLR.YMax), (rLR.XMin, rLR.YMax), (0, 130), f"{rLR.XMin - WALL:g}"),
+                            ((rLR.XMin, rLR.YMax), (rLR.XMax, rLR.YMax), (0, 60), f"{rLR.XLength:g}"),
+                            ((rRF.XMin, rLR.YMax), (rRF.XMax, rLR.YMax), (0, 60), f"{rRF.XLength:g}"),
+                            ((rRF.XMax, rLR.YMax), (W - WALL, rLR.YMax), (0, 130), f"{W - WALL - rRF.XMax:g}")],
+             title=f"top view, mm · slot {SLOT:g} · guides 30 × 15, {gLF.ZLength:g} high")(ax)
         scene(ax, VIEW_TOP, ctx=BODY, new=bfix)
     yc = (SOLIDS["Baffle L"].Shape.BoundBox.YMin + SOLIDS["Baffle L"].Shape.BoundBox.YMax) / 2 - WALL
     page(pdf, step(), f"{pid(BAF_FIX[0])}–{pid(BAF_FIX[-1])[1:]}  ·  15 × 30", sb1,
          side=hw_list(("screw", 25, 4, "8 × 3"), ("text", f"{SLOT:g} slot"), ("text", f"↔ {yc:g}  (front wall →\nslot centre)"), ("text", "rails: 25 from\nthe side wall")),
          note="Two guides on each side wall, standing on the floor; two rails flat on the floor in line with them. Same 18 mm slot as the divider.")
 
+    bL, dv = bb("Baffle L"), bb("Divider panel")
+
     def sb2(ax):
+        plan(BAF_LOOSE, ctx=BAF_FIX + ["Divider panel"], dims=[((bL.XMin, bL.YMax), (bL.XMax, bL.YMax), (0, 90), f"{bL.XLength:g}"),
+                                           ((bL.XMax, bL.YMax), (dv.XMin, bL.YMax), (0, 90), f"{dv.XMin - bL.XMax:g}")],
+             title=f"top view, mm · baffle {bL.XLength:g} × {bL.ZLength:g} high, divider in grey")(ax)
         scene(ax, VIEW_TOP, ctx=BODY + BAF_FIX, new=[(pid(l), S(l), (1, 1, 1), V(0, 0, 400)) for l in BAF_LOOSE])
     page(pdf, step(), f"{pid(BAF_LOOSE[0])} + {pid(BAF_LOOSE[1])}", sb2, side=hw_list(("text", "↓  floor"), ("text", "no screw, no glue"),
                                                                                        ("text", f"↔ {par('BaffleGap'):g} gap")),
@@ -800,6 +881,11 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
         hw_list(("screw", 25, 4, "4 × 3"), ("text", "↕ 0  (floor)"), ("text", f"↔ {W / 2 - WALL:g}  (side wall → slot centre)"))(_Shift(ax, -125))
 
     def s12(ax):
+        xc_ = (bb(GUIDE_LABELS[0]).XMax + bb(GUIDE_LABELS[1]).XMin) / 2
+        plan(GUIDE_LABELS, ctx=BAF, dims=[((WALL, D - WALL), (xc_, D - WALL), (0, 80), f"{xc_ - WALL:g}"),
+                                          ((xc_, D - WALL), (W - WALL, D - WALL), (0, 80), f"{W - WALL - xc_:g}"),
+                                          ((WALL, WALL), (xc_, WALL), (0, -60), f"{xc_ - WALL:g}")],
+             title=f"top view, mm · slot {SLOT:g} · front guides {bb(GUIDE_LABELS[0]).ZLength:.0f}, rear {bb(GUIDE_LABELS[2]).ZLength:.0f} high")(ax)
         scene(ax, VIEW_TOP, ctx=BODY + BAF,
               new=[(pid(l) if i in (0, 2) else "", S(l), FILL["extra"], V(0, 0, 380))
                    for i, l in enumerate(GUIDE_LABELS)] +
@@ -810,6 +896,13 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
 
     # 13 divider slides down into the slots and stands on the floor
     def s13(ax):
+        py0 = D - WALL - par("DividerGap") - par("PassOffset") - par("PassWidth")
+        f = plan(["Divider panel"], ctx=BAF + GUIDE_LABELS,
+                 dims=[((dv.XMax, dv.YMin), (dv.XMax, dv.YMax), (200, 0), f"{dv.YLength:g}", True),
+                       ((dv.XMin, py0), (dv.XMin, py0 + par("PassWidth")), (-120, 0), f"pass {par('PassWidth'):g}", True),
+                       ((dv.XMax, py0 + par("PassWidth")), (dv.XMax, dv.YMax), (90, 0), f"{dv.YMax - py0 - par('PassWidth'):g}", True)],
+                 title=f"top view, mm · divider {dv.YLength:g} long, pass {par('PassWidth'):g} wide × {par('PassHeight'):g} high")
+        f(ax)
         scene(ax, View(-62, 50), ctx=BODY + BAF + GUIDE_LABELS, new=[(pid("Divider panel"), S("Divider panel"), (1, 1, 1), V(0, 0, 450))])
     page(pdf, step(), pid("Divider panel"), s13, side=hw_list(("text", "↓  floor"), ("text", "no screw, no glue")),
          note=f"The divider is held only by the slots and rests on the floor. The {par('PassWidth'):g} × {par('PassHeight'):g} notch at the bottom rear is the pass between the two nests.")
@@ -827,6 +920,40 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
               screws_at([(V(FX - 30 + BAR_L * k, -19, EZ + EH + 20), V(0, 1, 0)) for k in (1 / 6, 1 / 2, 5 / 6)], 4, 40, 80, V(0, -150, 0)) +
               screws_at([(V(-19, SY - 30 + BAR_L * k, EZ + EH + 20), V(1, 0, 0)) for k in (1 / 6, 1 / 2, 5 / 6)], 4, 40, 80, V(-150, 0, 0)))
     page(pdf, step(), "X02 + X03", s15, side=hw_list(("text", f"{FLAP_W} × {FLAP_L}  × {2 * FLAP_N}"), ("text", f"X02, X03: {BAR_L:g} × 30"), ("screw", 40, 4, 6), ("text", "↕ 10")))
+
+    # optional printed parts: entrance canopies over the clamp bars, leg feet
+    CANOPY = Part.read(os.path.join(ROOT, "designs", "printed", "entrance-canopy", "canopy.step"))
+    FOOT = Part.read(os.path.join(ROOT, "designs", "printed", "leg-foot", "leg_foot.step"))
+
+    def canopy_at(front):
+        c = CANOPY.copy()
+        if front:
+            c.rotate(V(0, 0, 0), V(0, 0, 1), 180)
+            c.translate(V(FX + EW / 2, -19, EZ + EH + 5))
+        else:
+            c.rotate(V(0, 0, 0), V(0, 0, 1), 90)
+            c.translate(V(-19, SY + EW / 2, EZ + EH + 5))
+        return c
+
+    def feet():
+        out = []
+        for l in LEGS:
+            b = bb(l)
+            f = FOOT.copy()
+            f.translate(V(b.XMin - 3.6, b.YMin - 3.6, -6))
+            out.append(f)
+        return out
+
+    def sopt(ax):
+        scene(ax, VIEW, ctx=BODY + LEGS + LID + SCREEN + [("", CLAMP_F.copy()), ("", CLAMP_S.copy())] + [("", f.copy()) for f in FLAPS_F + FLAPS_S],
+              new=[("canopy", canopy_at(True), (0.85, 0.9, 0.95), V(0, -160, 0)), ("canopy", canopy_at(False), (0.85, 0.9, 0.95), V(-160, 0, 0))] +
+                  screws_at([(V(FX + EW / 2 + dx, -23, EZ + EH + 20), V(0, 1, 0)) for dx in (-80, 0, 80)], 4, 60, 90, V(0, -160, 0)) +
+                  screws_at([(V(-23, SY + EW / 2 + dx, EZ + EH + 20), V(1, 0, 0)) for dx in (-80, 0, 80)], 4, 60, 90, V(-160, 0, 0)) +
+                  [("foot" if i == 0 else "", f, (0.85, 0.9, 0.95), V(0, 0, -90)) for i, f in enumerate(feet())])
+    page(pdf, step(), "optional · 3D printed", sopt,
+         side=hw_list(("text", "canopy × 2\nPETG / ASA"), ("text", "X02, X03 screws\nreplaced by:"), ("screw", 60, 4, 6),
+                      ("text", "foot × 4\nPETG / ASA"), ("screw", 20, 3.5, 8)),
+         note="Optional. The canopy goes over the clamp bar, the same 3 holes, longer screws. A foot on each leg keeps the end grain off the wet ground. Files: designs/printed/.")
 
     # demount for transport: lid / body / floor + legs
     def wt(labels):

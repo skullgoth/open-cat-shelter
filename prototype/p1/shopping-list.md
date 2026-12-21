@@ -29,6 +29,8 @@ Check before buying: battens straight and 43–45 mm (they set the core thicknes
 | SCR5x40 | 40 | 5 × 40 | Leg brackets |
 | SCR5x50 | 50 | 5 × 50 | Front/rear skins into side walls, skirt screws (body to floor, removable), hinge packer |
 | SCR6x100 | 25 | 6 × 100 | Corner joints of the body |
+| SCR4x60 | 6 | 4 × 60 | *Optional:* printed entrance canopies (replace the clamp bar screws) |
+| SCR3x20 | 8 | 3.5 × 20 | *Optional:* printed leg feet |
 
 ## Hardware, seals, fittings
 
@@ -43,6 +45,12 @@ Check before buying: battens straight and 43–45 mm (they set the core thicknes
 | GASKET | 4 m | Self-adhesive EPDM gasket, P profile, 9 mm |
 | PVCSTRIP | 0.7 m | Clear flexible PVC strip 200 × 2 mm (8 strips 60 × 225) |
 | LINER | 1 | Corrugated PP sheet 3–4 mm, ≥ 600 × 500 (2 nest liners 460 × 275) |
+
+## Printed parts (optional)
+
+| Key | Qty | What |
+| --- | ---: | --- |
+| FILAMENT | 1 | PETG or ASA filament, about 500 g: 2 entrance canopies + 4 leg feet ([designs/printed](../../designs/printed/README.md)). Not PLA. |
 
 ## Consumables, site, bedding
 

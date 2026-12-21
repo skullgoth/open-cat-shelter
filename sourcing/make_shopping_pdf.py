@@ -43,7 +43,7 @@ LABELS = {
                footer="Prix indicatifs et datés. Vérifier en magasin avant d'acheter.",
                groups={"Wood": "Bois", "Insulation": "Isolant", "Screws": "Vis", "Hardware": "Quincaillerie",
                        "Seals": "Joints", "Fittings": "Aménagement", "Consumables": "Consommables",
-                       "Site": "Installation", "Bedding": "Litière"}),
+                       "Site": "Installation", "Bedding": "Litière", "Printed (optional)": "Impression 3D (optionnel)"}),
 }
 
 FONT, BOLD = "Helvetica", "Helvetica-Bold"
