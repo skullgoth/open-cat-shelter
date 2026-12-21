@@ -79,6 +79,11 @@ def check_variant(tag):
                         worst, at = vol, (ang, r.Label, b.Label)
     P.set("OpenAngle", "0 deg"); doc.recompute()
     rec(f"[{tag}] roof sweep 0-110 deg without collision", worst < 1.0, f"max {worst:.1f} mm3 {at or ''}")
+    # r2: the front opening must not look straight into the baffle gap (wind onto the nest)
+    xm = W / 2; half = v("DividerThk") / 2; gap = v("BaffleGap")
+    gaps = [(xm - half - gap, xm - half), (xm + half, xm + half + gap)]
+    ov = max(max(0.0, min(fx + ew, b) - max(fx, a)) for a, b in gaps)
+    rec(f"[{tag}] front opening does not face the baffle gap", ov <= 0.0, f"overlap {ov:.0f} mm, stagger {min(abs(fx - b) if fx >= b else abs(a - fx - ew) for a, b in gaps):.0f} mm")
     # 5 demountable (r2): lid, body and floor + legs come apart, each still keeps its insulation enclosed
     WALLS = ("Front wall", "Rear wall", "Left wall", "Right wall", "Side opening framing")
     loose = lambda o: o.Label.startswith(("Divider panel", "Baffle L", "Baffle R"))
