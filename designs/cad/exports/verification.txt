@@ -1,0 +1,15 @@
+PASS [left exit] no interpenetrating parts: max common volume 0.00 mm3 
+PASS [left exit] ENV-01 insulation enclosed (min wood cover to any air): 9.0 mm (Lid - insulation)
+PASS [left exit] front opening clear 150x170 through wall: clear
+PASS [left exit] side opening clear 150x170 through wall: clear
+PASS [left exit] front gauge D150x300 passes (WEL-01): clear
+PASS [left exit] side gauge D150x300 passes (WEL-01): clear
+PASS [left exit] roof sweep 0-110 deg without collision: max 0.0 mm3 
+PASS [right exit (mirrored)] no interpenetrating parts: max common volume 0.00 mm3 
+PASS [right exit (mirrored)] ENV-01 insulation enclosed (min wood cover to any air): 9.0 mm (Lid - insulation)
+PASS [right exit (mirrored)] front opening clear 150x170 through wall: clear
+PASS [right exit (mirrored)] side opening clear 150x170 through wall: clear
+PASS [right exit (mirrored)] front gauge D150x300 passes (WEL-01): clear
+PASS [right exit (mirrored)] side gauge D150x300 passes (WEL-01): clear
+PASS [right exit (mirrored)] roof sweep 0-110 deg without collision: max 0.0 mm3 
+PASS ENV-01 wall U-value estimate (info; 40 mm core kept by decision 2026-12-21): U = 0.93 W/m2K (wood fraction 32 %, insulated path 0.65, batten path 1.51)
