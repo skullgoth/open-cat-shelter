@@ -31,6 +31,7 @@ The first revision is designed in **metric units**, with dimensions in millimetr
 - [Reference concept C1](docs/concept.md)
 - [Roadmap](docs/roadmap.md)
 - [Verification and testing plan](docs/testing.md)
+- [Prototype P1 build pack](prototype/p1/README.md): shopping list, cut plan, build guide, test protocol
 - [Contributing](CONTRIBUTING.md)
 
 ## License

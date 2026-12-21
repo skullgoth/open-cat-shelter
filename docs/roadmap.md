@@ -21,7 +21,7 @@ The project is developed in revisions, with no build-ready label before verifica
 
 ## Phase 2 — Build and verify
 
-- [ ] Construct one passive prototype with conventional methods.
+- [ ] Construct one passive prototype with conventional methods. Build pack: [prototype/p1](../prototype/p1/README.md).
 - [ ] Inspect exits, stability, rain resistance, cleaning and insulation enclosure.
 - [ ] Test weather exposure and compare indoor/outdoor temperature and humidity.
 - [ ] Document issues and revise design.

@@ -1,0 +1,73 @@
+stock,id,part,length_mm,width_mm,x_mm,y_mm
+Sheet 1 - exterior plywood 15 mm,P49,Lid - outer skin,778.0,642.9,0,0
+Sheet 1 - exterior plywood 15 mm,P14,Rear wall - outer skin,728.0,535.4,782,0
+Sheet 1 - exterior plywood 15 mm,P01,Front wall - outer skin,728.0,435.3,1514,0
+Sheet 1 - exterior plywood 15 mm,X02,Divider guide strip,30.0,400.0,2246,0
+Sheet 1 - exterior plywood 15 mm,X03,Divider guide strip,30.0,400.0,2280,0
+Sheet 1 - exterior plywood 15 mm,X04,Divider guide strip,30.0,400.0,2314,0
+Sheet 1 - exterior plywood 15 mm,X05,Divider guide strip,30.0,400.0,2348,0
+Sheet 1 - exterior plywood 15 mm,X06,PVC strip clamp bar,30.0,200.0,2382,0
+Sheet 1 - exterior plywood 15 mm,X07,PVC strip clamp bar,30.0,200.0,2416,0
+Sheet 1 - exterior plywood 15 mm,P21,Left wall - outer skin,548.0,532.7,0,647
+Sheet 1 - exterior plywood 15 mm,P35,Right wall - outer skin,548.0,532.7,552,647
+Sheet 1 - exterior plywood 15 mm,P42,Floor - outer skin (underside),600.0,450.0,1104,647
+Sheet 1 - exterior plywood 15 mm,X01,"Hinge packer strip, rear wall",728.0,60.0,1708,647
+Sheet 1 - exterior plywood 15 mm,P60,Divider panel,440.0,454.1,1708,711
+Sheet 2 - exterior plywood 9 mm,P55,Lid - inner skin (underside),778.0,642.9,0,0
+Sheet 2 - exterior plywood 9 mm,P59,Screen sheet,778.0,642.9,782,0
+Sheet 2 - exterior plywood 9 mm,P20,Rear wall - inner skin,600.0,525.6,1564,0
+Sheet 2 - exterior plywood 9 mm,P34,Left wall - inner skin,548.0,532.7,0,647
+Sheet 2 - exterior plywood 9 mm,P41,Right wall - inner skin,548.0,532.7,552,647
+Sheet 2 - exterior plywood 9 mm,P48,Floor - inner skin,600.0,450.0,1104,647
+Sheet 2 - exterior plywood 9 mm,P13,Front wall - inner skin,600.0,444.0,1708,647
+XPS board 1 - 40 mm,P54,Lid - insulation,698.0,562.9,0,0
+XPS board 1 - 40 mm,P19,Rear wall - insulation,520.0,445.6,702,0
+XPS board 1 - 40 mm,P30,Left wall - insulation (a),370.5,49.0,702,450
+XPS board 1 - 40 mm,P31,Left wall - insulation (b),150.0,44.0,702,503
+XPS board 1 - 40 mm,P10,Front wall - insulation (a),150.0,44.0,856,503
+XPS board 2 - 40 mm,P40,Right wall - insulation,468.0,445.0,0,0
+XPS board 2 - 40 mm,P47,Floor - insulation,520.0,370.0,472,0
+XPS board 2 - 40 mm,P32,Left wall - insulation (c),189.0,445.0,996,0
+XPS board 2 - 40 mm,P11a,Front wall - insulation (b),355.3,145.0,0,449
+XPS board 2 - 40 mm,P11b,Front wall - insulation (b),355.3,145.0,472,374
+XPS board 2 - 40 mm,P33,Left wall - insulation (d),150.0,110.3,831,374
+XPS board 2 - 40 mm,P12,Front wall - insulation (c),150.0,61.3,831,488
+"Batten 40 x 40, 2400 mm #1",P50,Lid - batten front,698.0,,0,
+"Batten 40 x 40, 2400 mm #1",P52,Lid - batten rear,698.0,,701,
+"Batten 40 x 40, 2400 mm #1",P51,Lid - batten left,642.9,,1402,
+"Batten 40 x 40, 2400 mm #1",P06,Front wall - opening head,150.0,,2048,
+"Batten 40 x 40, 2400 mm #1",P07,Front wall - opening sill,150.0,,2201,
+"Batten 40 x 40, 2400 mm #2",P53,Lid - batten right,642.9,,0,
+"Batten 40 x 40, 2400 mm #2",P02,Front wall - batten bottom,600.0,,646,
+"Batten 40 x 40, 2400 mm #2",P05,Front wall - batten top (bevelled),600.0,,1249,
+"Batten 40 x 40, 2400 mm #2",P24,Left wall - batten end R,452.1,,1852,
+"Batten 40 x 40, 2400 mm #3",P15,Rear wall - batten bottom,600.0,,0,
+"Batten 40 x 40, 2400 mm #3",P18,Rear wall - batten top (bevelled),600.0,,603,
+"Batten 40 x 40, 2400 mm #3",P43,Floor - batten front,600.0,,1206,
+"Batten 40 x 40, 2400 mm #3",P25,Left wall - batten top (sloped),556.6,,1809,
+"Batten 40 x 40, 2400 mm #4",P45,Floor - batten rear,600.0,,0,
+"Batten 40 x 40, 2400 mm #4",P39,Right wall - batten top (sloped),556.6,,603,
+"Batten 40 x 40, 2400 mm #4",P22,Left wall - batten bottom,548.0,,1163,
+"Batten 40 x 40, 2400 mm #4",P36,Right wall - batten bottom,548.0,,1714,
+"Batten 40 x 40, 2400 mm #5",P38,Right wall - batten end R,452.1,,0,
+"Batten 40 x 40, 2400 mm #5",P16,Rear wall - batten end L,445.6,,455,
+"Batten 40 x 40, 2400 mm #5",P17,Rear wall - batten end R,445.6,,904,
+"Batten 40 x 40, 2400 mm #5",P29,Side opening stud B,411.4,,1352,
+"Batten 40 x 40, 2400 mm #5",P28,Side opening stud A,377.6,,1767,
+"Batten 40 x 40, 2400 mm #5",P26,Side opening head,150.0,,2147,
+"Batten 40 x 40, 2400 mm #6",P44,Floor - batten left,370.0,,0,
+"Batten 40 x 40, 2400 mm #6",P46,Floor - batten right,370.0,,373,
+"Batten 40 x 40, 2400 mm #6",P23,Left wall - batten end F,361.8,,746,
+"Batten 40 x 40, 2400 mm #6",P37,Right wall - batten end F,361.8,,1111,
+"Batten 40 x 40, 2400 mm #6",P03,Front wall - batten end L,355.3,,1476,
+"Batten 40 x 40, 2400 mm #6",P04,Front wall - batten end R,355.3,,1834,
+"Batten 40 x 40, 2400 mm #6",P27,Side opening sill,150.0,,2192,
+"Batten 40 x 40, 2400 mm #7",P08,Front wall - opening stud A,355.3,,0,
+"Batten 40 x 40, 2400 mm #7",P09,Front wall - opening stud B,355.3,,358,
+"Batten 25 x 40, 2400 mm #1",P56,Screen spacer L,642.9,,0,
+"Batten 25 x 40, 2400 mm #1",P57,Screen spacer M,642.9,,646,
+"Batten 25 x 40, 2400 mm #1",P58,Screen spacer R,642.9,,1292,
+"Post 70 x 70, 2400 mm #1",P61,Leg FL,200.0,,0,
+"Post 70 x 70, 2400 mm #1",P62,Leg FR,200.0,,203,
+"Post 70 x 70, 2400 mm #1",P63,Leg RL,200.0,,406,
+"Post 70 x 70, 2400 mm #1",P64,Leg RR,200.0,,609,
