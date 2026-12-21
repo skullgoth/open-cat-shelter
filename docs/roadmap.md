@@ -7,14 +7,14 @@ The project is developed in revisions, with no build-ready label before verifica
 - [x] Name and public repository.
 - [x] Choose strong reciprocity for the hardware design license.
 - [x] Set English, metric-first and optional electronics/printing direction.
-- [ ] Confirm site measurements and access.
+- [x] Select site-independent standard module; confirm site measurements and access before physical deployment.
 - [ ] Review numbered requirements.
 - [ ] Agree acceptance criteria and preferred CAD source format.
 
 ## Phase 1 — Design
 
-- [ ] Compare original render concepts of the four-season premium module.
-- [ ] Select mirrored entrance orientation, roof and maintenance mechanism.
+- [x] Compare concept architectures and select a hinged double-roof reference.
+- [ ] Resolve mirrored entrance geometry, roof construction and safe maintenance mechanism.
 - [ ] Parametric metric CAD, dimensioned drawings, sections and exploded assembly.
 - [ ] Exact stock dimensions, BOM, cut lists, hardware and cut optimization.
 - [ ] Review build access, clearances, tolerances, drainage, ventilation and animal safety.
