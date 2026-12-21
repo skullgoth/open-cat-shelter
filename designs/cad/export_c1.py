@@ -134,8 +134,6 @@ for o in parts:
             note = (note + "; " if note else "") + ("bevelled top edge" if "bevelled" in o.Label else "")
             note = note.strip("; ")
         panel = o.BomPanel
-        if panel == "Side opening framing":  # drawn and listed with the wall that carries it
-            panel = "Right wall" if v("MirrorSide") > 0.5 else "Left wall"
         rows.append(dict(obj=o, loops=loops, panel=panel, part=label, role=o.BomRole,
                          material=o.BomMaterial, stock=o.BomStock, t=round(t, 1), L=round(max(L, H), 1),
                          W=round(min(L, H), 1), note=note, area=so.Volume / max(t, 1e-6)))
@@ -259,7 +257,7 @@ pdf_path = os.path.join(EXP, "C1-drawings.pdf")
 W, D, T, G = v("Width"), v("Depth"), v("Wall"), v("GroundClearance")
 O, F, I, B = v("OuterSkin"), v("Core"), v("InnerSkin"), v("Batten")
 ez, eh, ew = v("EntryZ"), v("EntryHeight"), v("EntryWidth")
-fx, sy = v("FrontEntryX"), v("SideEntryY")
+sy = v("SideEntryY")
 all_shape = Part.makeCompound([o.Shape for o in parts if o.BomPanel not in ("Divider", "Baffles")])
 bb_all = all_shape.BoundBox
 panel_list = [p for p in PANELS if any(r["panel"] == p for r in rows)]
@@ -269,7 +267,7 @@ with PdfPages(pdf_path) as pdf:
     # ---- sheet 1: general arrangement
     sheet += 1
     fig = plt.figure(figsize=A3)
-    frame(fig, "General arrangement (closed roof, left-exit variant)" if v("MirrorSide") == 0 else "General arrangement (mirrored variant)", sheet, n_sheets)
+    frame(fig, "General arrangement (closed roof)", sheet, n_sheets)
     views = [("front", "Front elevation", (0.04, 0.38, 0.30, 0.55)), ("left", "Left elevation (front at right)", (0.36, 0.38, 0.30, 0.55)),
              ("top", "Plan (front at bottom)", (0.68, 0.38, 0.30, 0.55))]
     for view, ttl, rect in views:
@@ -291,10 +289,7 @@ with PdfPages(pdf_path) as pdf:
             dim(ax, (bb_all.XMin, bb_all.ZMax), (bb_all.XMax, bb_all.ZMax), bb_all.ZMax + 30, f"roof {bb_all.XLength:.0f}")
             dim(ax, (0, 0), (0, bb_all.ZMax), -70, f"{bb_all.ZMax:.0f}", horiz=False)
             dim(ax, (0, 0), (0, G), -25, f"{G:.0f}", horiz=False)
-            dim(ax, (fx, ez), (fx + ew, ez), ez - 25, f"{ew:.0f}")
-            dim(ax, (fx + ew, ez), (fx + ew, ez + eh), fx + ew + 30, f"{eh:.0f}", horiz=False)
-            dim(ax, (0, ez + eh), (fx, ez + eh), ez + eh + 25, f"{fx:.0f}")
-            dim(ax, (W, 0), (W, ez), W + 30, f"{ez:.0f}", horiz=False)
+            dim(ax, (W, 0), (W, ez), W + 30, f"opening sill {ez:.0f}", horiz=False)
         elif view == "left":
             dim(ax, (0, G), (D, G), -60, f"body {D:.0f}")
             dim(ax, (bb_all.YMin, bb_all.ZMax), (bb_all.YMax, bb_all.ZMax), bb_all.ZMax + 30, f"roof {bb_all.YLength:.0f}")
@@ -304,7 +299,7 @@ with PdfPages(pdf_path) as pdf:
     ax = fig.add_axes((0.04, 0.04, 0.92, 0.30)); ax.axis("off")
     txt = (f"Wall / floor / lid build-up (outside to inside): outer plywood {O:.0f} | batten frame {F:.0f} x {B:.0f} with {F:.0f} mm insulation core | inner plywood {I:.0f}  = {T:.0f} mm\n"
            f"Clear interior {v('ClearWidth'):.0f} x {v('ClearDepth'):.0f} mm, height {v('FrontHeight'):.0f} front / {v('RearHeight'):.0f} rear, roof pitch {PITCH:.1f} deg. Floor underside {G:.0f} mm above ground.\n"
-           f"Openings {ew:.0f} x {eh:.0f} mm clear, sill {v('EntrySill'):.0f} mm above floor. Front opening and side opening swap sides with parameter MirrorSide.\n"
+           f"Openings {ew:.0f} x {eh:.0f} mm clear, sill {v('EntrySill'):.0f} mm above floor. One side opening per room (left and right walls), in the entrance zone; baffles shelter the nests.\n"
            "ENV-01: every panel edge and every opening is framed by battens; the insulation only touches battens and skins (checked in CAD, see verification.txt).\n"
            "Corners are lapped: the front and rear outer skins cover the side-wall edges; side cores butt on the front/rear outer skins; the floor nests between the wall inner skins.\n"
            "Joints are screwed through solid wood only: through the side wall batten zone into the end battens of the front/rear core, and through the wall bottom battens into the floor battens.\n"
