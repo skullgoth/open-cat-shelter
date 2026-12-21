@@ -9,13 +9,15 @@ The project is developed in revisions, with no build-ready label before verifica
 - [x] Set English, metric-first and optional electronics/printing direction.
 - [x] Select site-independent standard module; confirm site measurements and access before physical deployment.
 - [ ] Review numbered requirements.
-- [ ] Agree acceptance criteria and preferred CAD source format.
+- [x] Select FreeCAD as the editable CAD format.
+- [ ] Agree acceptance criteria.
 
 ## Phase 1 — Design
 
 - [x] Compare concept architectures and select a hinged double-roof reference.
-- [ ] Resolve mirrored entrance geometry, roof construction and safe maintenance mechanism.
-- [ ] Parametric metric CAD, dimensioned drawings, sections and exploded assembly.
+- [x] Model mirrored entrances, enclosed insulation and full roof travel in parametric metric CAD.
+- [ ] Resolve roof hardware, edge sealing and maintenance access on a physical prototype.
+- [ ] Produce dimensioned drawings, sections and exploded assembly.
 - [ ] Exact stock dimensions, BOM, cut lists, hardware and cut optimization.
 - [ ] Review build access, clearances, tolerances, drainage, ventilation and animal safety.
 

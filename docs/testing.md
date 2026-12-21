@@ -5,7 +5,8 @@ Draft: procedures and acceptance values must be finalized with each design revis
 | Test | Record | Initial pass condition / next step |
 | --- | --- | --- |
 | Exit access | Clear opening, layout, bedding and flap behaviour | Both exits clearly usable independently; no snagging, locking, pinch or obstructed escape. |
-| Physical inspection | Fasteners, sharp edges, insulation, stability, roof hold-open | No accessible hazards; maintenance lid safely retained; no tipping or unintended closing. |
+| Physical inspection | Fasteners, sharp edges, insulation, stability, roof movement and installed resting position | No accessible hazards. The roof can complete its sweep and rest during cleaning without tipping the shelter or moving unintentionally. |
+| Insulation enclosure | Panel edges, corners, roof seat, floor underside and both entrance reveals | Insulation remains covered at all edges and openings. Check the core for moisture after the rain test. |
 | Rain/drainage | Weather exposure, seams, floor and straw moisture | No water entry into the sleeping area; discharge clear of exits and shed/fence. |
 | Cleaning | Time, tools, removable components, drying | Owner can access all sleeping surfaces, remove bedding and liner, clean and refit without structural dismantling. |
 | Passive thermal | Continuous timestamped indoor/outdoor °C and relative humidity | Compare under shade and representative weather; investigate overheating, moisture and cold spots. Define numerical acceptance criteria before build-ready status. |

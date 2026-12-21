@@ -29,6 +29,7 @@ The first revision is designed in **metric units**, with dimensions in millimetr
 
 - [Design requirements](docs/requirements.md)
 - [Reference concept C1](docs/concept.md)
+- [Parametric FreeCAD model](designs/cad/README.md)
 - [Roadmap](docs/roadmap.md)
 - [Verification and testing plan](docs/testing.md)
 - [Contributing](CONTRIBUTING.md)

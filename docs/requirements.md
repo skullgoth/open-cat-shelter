@@ -14,12 +14,12 @@ Build a compact, independent shelter for a visiting adult community cat in a tem
 | WEL-02 | Rounded, smooth surfaces; no exposed sharp fasteners, insulation, accessible electrical cables or entanglement hazards. | Visual and tactile inspection before animal access. |
 | WEL-03 | No dependency on electricity or electronics for safe exit, weather protection, or normal use. | Disconnect all accessories and verify normal passive functions. |
 | WEL-04 | Compact sleeping space for an adult cat, out of direct drafts, with an optional full-depth removable center divider and a low pass-through near the front. Both exits remain independently usable. | Verify the pass-through and both exit routes with PVC strips and bedding fitted. |
-| ENV-01 | Insulated floor, walls and roof; durable inner liner covers insulation. | Inspect assembly and cross sections; check moisture after exposure. |
+| ENV-01 | Enclose the floor, wall and roof insulation with skins, solid perimeter frames and solid timber lining at each entrance. Protect all exposed wood edges and joints. | Inspect panel sections, corners and both openings; check core moisture after weather exposure. |
 | ENV-02 | Raised base with stable feet and no contact with persistent ground moisture. | Check stability and clearance on representative substrate. |
 | ENV-03 | Monopitch water-shedding roof with protected ventilation, overhangs, drip control and drainage away from openings, shed and fence. | Hose/rain test while unoccupied; inspect interior and supports. |
 | ENV-04 | Passive summer ventilation, shade and a ventilated secondary roof or equivalent solar protection; no requirement for powered cooling. | Compare internal temperature and humidity with ambient conditions in an unloaded prototype. |
 | ENV-05 | Dry loose straw is the default winter bedding; easy removal, drying and replacement; no bedding blocking exits. | Inspect access and change bedding. |
-| MNT-01 | Fully accessible interior via mechanically secured opening panel/roof, removable floor liner or equivalent, and simple access to both entrances. | Demonstrate cleaning and safe hold-open/reclosing. |
+| MNT-01 | The rear-hinged roof opens to 180° without a built-in hold-open device. The open roof clears the top for access to the floor liner and both entrances. | Measure lifting effort and reach, check the installed sweep and lid resting position, and demonstrate cleaning and reclosing. |
 | MNT-02 | Worn flaps, seals, liners and accessories are individually replaceable. | Demonstrate removal without destroying structural parts. |
 | MNT-03 | Entire base can be made with common hand/power tools and locally obtainable stock. Printing is strictly optional; every printable accessory has a non-printed alternative or can be omitted. | Review complete BOM and assembly without printed parts. |
 | DOC-01 | English editable design sources, metric dimensioned drawings, stock/cut lists, assembly steps, maintenance guide and versioned BOM. Use millimetres internally, °C and SI units. | Review published files for missing dimensions and inconsistencies. |
@@ -60,7 +60,7 @@ Candidate accessories: camera bracket, removable ventilation grille, cable guide
 
 - Exact available installation area, access side, wind and drainage orientation.
 - Final wall/floor/roof stack, roof geometry, thermal bridging and moisture management.
-- Safe holding mechanism and weather seal for the maintenance opening.
+- Hinge selection, rear sweep clearance, open-lid resting position and weather seal.
 - Clear opening sizes, mirror layout, optional baffle and seasonal vent details.
-- CAD tool and source format; material availability and verified retail stock.
+- Material availability and verified retail stock for the parametric FreeCAD model.
 - Heating module choice and manufacturer-specific requirements; acceptance thresholds for thermal monitoring.

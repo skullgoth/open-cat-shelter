@@ -1,22 +1,22 @@
 # Reference concept — C1
 
-Status: selected architecture for concept exploration; not a fabrication specification. Dimensions and material stacks remain provisional until parametric CAD, assembly review and prototype tests are complete.
+Status: selected architecture with a [parametric FreeCAD model](../designs/cad/README.md). Dimensions and material stacks remain provisional until assembly review and prototype testing.
 
 ## Decisions
 
 - A standard, site-independent single-cat module; mirror the side opening and its complementary front position to suit the installation.
 - Passive four-season shell with an insulated monopitch roof and a separate ventilated solar/rain screen. The **entire roof assembly opens as one unit**.
-- A mechanically secured hold-open mechanism for service. Maintenance must not depend only on gas springs or friction.
+- The rear-hinged roof opens to 180° for access from above, with no integrated gas strut, stay or hold-open device.
 - No fixed budget ceiling at concept stage. Record estimated cost and alternatives so that builders can choose suitable local materials.
 - No electricity or 3D printing is required to build or operate the base shelter. Heating, camera, sensors and printed accessories are optional.
 
-A fixed double roof plus a full-width front service door was considered. It offers easier access beside a wall and independent roof weight, but introduces a large vertical weather seal, complicates the front entrance and can obstruct the approach during service. A hinged roof is preferred for unobstructed access from above, provided the rear hinge sweep and safe hold-open design are validated.
+A fixed double roof plus a full-width front service door was considered. It offers easier access beside a wall and independent roof weight, but introduces a large vertical weather seal, complicates the front entrance and can obstruct the approach during service. A hinged roof provides access from above. The installation needs rear clearance for the full sweep and a supported place for the open lid to rest during cleaning.
 
 ## Concept render
 
 ![C1 shelter, closed and open](../designs/renders/c1-concept.png)
 
-AI-generated concept illustration, not CAD, not to scale and not a manufacturing guide. It communicates the intended access, roof geometry and optional camera. Opening proportions, actual hinges and stay, feet, fasteners, finishes, tray, seals, vent details, and clearances are not engineering specifications. Clear flexible PVC strips are shown at both exterior entrances. Detailed drip control is omitted.
+AI-generated concept illustration of the entrance layout, double roof and optional camera. The illustrated stay predates the current 180° hinge design. Use the linked CAD model for provisional dimensions and the current roof layout. Clear flexible PVC strips are shown at both exterior entrances.
 
 ## Configuration comparison
 
@@ -74,7 +74,7 @@ The front entrance stays on the right, and the opening on the left side wall sit
 
 ## Shell and thermal concept
 
-From outside to inside, an initial wall stack is exterior-grade plywood, a framed rigid insulating core and a smooth sealed liner. Candidate thicknesses are 15 / 40 / 9 mm. Enclose insulation on every face, including opening cutouts. Avoid exposed foam, sharp edges, accessible screw tips, persistent moisture and chemical finishes not suited to the application. Actual stock, timber durability, fasteners, finishes, vapour/moisture strategy and panel joinery require review.
+From outside to inside, an initial wall stack is exterior-grade plywood, a framed rigid insulating core and a smooth sealed liner. Candidate thicknesses are 15 / 40 / 9 mm. The wall, floor and lid cores sit inside solid timber perimeter frames. Timber lining surrounds both entrance cutouts through the insulated layer. Seal the exposed timber and plywood edges and verify the assembled joints under weather exposure. Actual stock, timber durability, fasteners, finishes, vapour/moisture strategy and panel joinery require review.
 
 The floor is insulated beneath the accessible sleeping surface; a shallow removable washable liner or tray facilitates bedding replacement. In winter, use dry straw in the unheated version and leave both exits clear. In summer, reduce or remove insulating bedding, provide shade and maintain passive airflow. The design is not intended to cool below ambient temperature or provide guaranteed protection in severe heat.
 
@@ -82,7 +82,7 @@ The floor is insulated beneath the accessible sleeping surface; a shallow remova
 
 The lower roof is the insulated weather enclosure, with a continuous seal at the wall rim. The upper roof is a removable light-coloured weather/solar screen, separated by an open, ventilated gap. Air in the gap is not indoor air: do not directly vent sleeping-space moisture into a concealed, undrainable roof cavity.
 
-The high rear edge contains hinges; the roof slopes towards the front. Overhangs and drip control must route runoff away from both entrances, and roof-edge/hinge details must not trap water against a wall or fence. A closed latch resists wind uplift. The open lid must be secured by a positive mechanical stop or equivalent safe retaining hardware. The hinge sweep needs a clear installation margin; CAD will specify it. The roof assembly should be removable or repairable with ordinary tools. Verify load, wind exposure and lifting force before selecting hinges or supports.
+The high rear edge contains hinges; the roof slopes towards the front. Overhangs and drip control must route runoff away from both entrances, and roof-edge/hinge details must not trap water against a wall or fence. A closed latch resists wind uplift. The roof folds back to 180° for maintenance. The roof assembly should be removable or repairable with ordinary tools. Verify the installed open-lid resting position, lifting effort, wind exposure and hinge loads on the prototype.
 
 ### Seasonal ventilation
 
@@ -96,8 +96,8 @@ Two openings provide passive air exchange. Evaluate small protected high-level v
 
 ## Before fabrication
 
-- Review the concept image and resolve the indicated differences before CAD.
+- Review the parametric model before releasing fabrication drawings.
 - Resolve mounting details, support stability, roof swing, runoff, cross-section and cleaning procedure.
-- Select editable CAD format and parametrized stock sizes; design exact panel joints and openings.
+- Resolve exact panel joints, hardware, sealed edges and stock sizes.
 - Check every critical clearance in the left and right variants.
 - Publish dimensioned drawings, BOM, cut lists, assembly order and test criteria together. Do not order or cut materials based on this concept.
