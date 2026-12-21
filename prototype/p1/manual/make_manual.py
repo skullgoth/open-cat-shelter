@@ -256,6 +256,8 @@ def scene(ax, view, ctx=(), new=(), offset=None, labels=True, arrows=True, extra
             tag, sh, base = n[0], n[1], n[2]
             off = n[3] if len(n) > 3 else offset
         c0 = center(sh)
+        if not isinstance(n, str) and len(n) > 4:  # arrow aims at the part's moved position (screws)
+            c0 = c0 + n[4]
         sh.translate(off)
         objs.append((sh, "new", base))
         if tag:
@@ -270,6 +272,8 @@ def scene(ax, view, ctx=(), new=(), offset=None, labels=True, arrows=True, extra
                             arrowprops=dict(arrowstyle="-|>", lw=0.9, ls=(0, (4, 3)), color=INK, shrinkA=0, shrinkB=0))
     if labels:
         for tag, c0, c1 in tags:
+            if not tag.strip():
+                continue
             x, y = view.p(c1)
             ax.text(x, y, tag, fontsize=7, ha="center", va="center", zorder=1000, weight="bold",
                     bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=INK, lw=0.6))
@@ -434,9 +438,47 @@ def prism(p0, d, r, length, n=10):
     return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(d * length)
 
 
-def screw(p0, d):
-    """Countersunk screw 5 x 40: head at p0 (on the plate face), shank along d."""
-    return prism(p0 - d * 2, d, 5, 2).fuse(prism(p0, d, 2.5, 40)).removeSplitter()
+def screw(p0, d, dia=5, length=40):
+    """Countersunk screw: head at p0 (on the face it goes into), shank along d."""
+    return prism(p0 - d * 2, d, dia, 2).fuse(prism(p0, d, dia / 2, length)).removeSplitter()
+
+
+SCREW_RGB = (0.6, 0.6, 0.66)
+
+
+def screws_at(pts, dia, length, pull, base=None):
+    """Scene items: screws at their final place (head at p, along d), pulled back by `pull` along -d,
+    then moved with `base` (the offset of the part they come with). Dashed arrow to the hole."""
+    base = base or V(0, 0, 0)
+    return [(" ", screw(p, d, dia, length), SCREW_RGB, base - d * pull, base) for p, d in pts]
+
+
+def lin(a, b, n):
+    return [a + (b - a) * k / (n - 1) for k in range(n)] if n > 1 else [(a + b) / 2]
+
+
+def strip_pts(label, n=3):
+    """Screws through a thin strip into what it rests on: the floor (strip lying flat) or the nearest wall."""
+    b = SOLIDS[label].Shape.BoundBox
+    ext = {"x": b.XLength, "y": b.YLength, "z": b.ZLength}
+    thin = min(ext, key=ext.get)
+    long_ = max(ext, key=ext.get)
+    c = V(b.Center)
+    if thin == "z":
+        head, d = V(c.x, c.y, b.ZMax), V(0, 0, -1)
+    elif thin == "x":
+        d = V(-1, 0, 0) if c.x < W / 2 else V(1, 0, 0)
+        head = V(b.XMax if d.x < 0 else b.XMin, c.y, c.z)
+    else:
+        d = V(0, -1, 0) if c.y < D / 2 else V(0, 1, 0)
+        head = V(c.x, b.YMax if d.y < 0 else b.YMin, c.z)
+    lo, hi = {"x": (b.XMin, b.XMax), "y": (b.YMin, b.YMax), "z": (b.ZMin, b.ZMax)}[long_]
+    pts = []
+    for t in lin(lo + (hi - lo) / 6, hi - (hi - lo) / 6, n):
+        q = V(head)
+        setattr(q, long_, t)
+        pts.append((q, d))
+    return pts
 
 
 def hole(p0, d):
@@ -545,16 +587,25 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
     def s1(ax):
         scene(ax, VIEW_IN, ctx=["Front wall - outer skin"], new=batt, offset=V(0, 160, 0))
     page(pdf, step(), f"{pid('Front wall - outer skin')} + {len(batt)} × 44×44", s1,
-         side=hw_list(("glue",), ("drill", 3), ("screw", 30, 4, "≈20"), ("text", "↔ 150")))
+         side=hw_list(("glue",), ("drill", 3), ("screw", 30, 4, "≈40"), ("text", "↔ 150")))
 
     def s2(ax):
         scene(ax, VIEW_IN, ctx=["Front wall - outer skin"] + batt, new=["Front wall - insulation"], offset=V(0, 160, 0))
     page(pdf, step(), f"XPS 40  {pid('Front wall - insulation')}", s2, side=hw_list(("text", "40 + 4 = 44"), ("glue",)))
 
     def s3(ax):
-        scene(ax, VIEW_IN, ctx=["Front wall - outer skin", "Front wall - insulation"] + batt, new=["Front wall - inner skin"], offset=V(0, 160, 0))
+        yi = SOLIDS["Front wall - inner skin"].Shape.BoundBox.YMax
+        pts = []
+        for l in batt:
+            b = SOLIDS[l].Shape.BoundBox
+            if b.XLength >= b.ZLength:
+                pts += [(V(x, yi, b.Center.z), V(0, -1, 0)) for x in lin(b.XMin + 25, b.XMax - 25, max(2, round(b.XLength / 150) + 1))]
+            else:
+                pts += [(V(b.Center.x, yi, z), V(0, -1, 0)) for z in lin(b.ZMin + 25, b.ZMax - 25, max(2, round(b.ZLength / 150) + 1))]
+        scene(ax, VIEW_IN, ctx=["Front wall - outer skin", "Front wall - insulation"] + batt,
+              new=[("P12", S("Front wall - inner skin"), (1, 1, 1), V(0, 160, 0))] + screws_at(pts, 4, 30, 90, V(0, 160, 0)))
     page(pdf, step(), pid("Front wall - inner skin"), s3,
-         side=hw_list(("glue",), ("screw", 30, 4, "≈20"), ("foam",)))
+         side=hw_list(("glue",), ("screw", 30, 4, "≈40"), ("text", "↔ 150"), ("foam",)))
 
     # 4 the six panels
     def s4(ax):
@@ -586,10 +637,10 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
         plates, scr = LEG_HW[(0, 0)]
         nd = [("P72", flip(S("Leg FL")), (0.96, 0.92, 0.85), V(0, 0, 0))]
         nd += [("", flip(p), FILL["hw"], V(0, 0, 0)) for p in plates]
-        for sh, pull in scr:
+        for i, (sh, pull) in enumerate(scr):
             pv = flip(Part.makeLine(V(0, 0, 0), pull)).Vertexes  # direction after the flip
             d = pv[1].Point - pv[0].Point
-            nd.append((" ", flip(sh), (0.6, 0.6, 0.66), d * 60))
+            nd.append((" ", flip(sh), SCREW_RGB, d * (75 if i % 2 == 0 else 125)))
         scene(dax, View(40, 32), ctx=ctx, new=nd, labels=False)
         dax.set_title("1 leg = 2 brackets, 8 screws", fontsize=9)
     page(pdf, step(), f"{pid('Floor - outer skin (underside)')} upside down + 70×70 × 4", s5,
@@ -602,30 +653,49 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
     page(pdf, step(), pid("Rear wall - outer skin"), s6, side=hw_list(("text", "↓ floor"), ("text", "no screw\ninto the floor")),
          note="The walls stand on the floor; their outer skins hang down over its edge. They are screwed to each other only.")
 
+    # corner screws: side wall into the front/rear end batten (6 x 100), front/rear skin into the side wall (5 x 50)
+    def corner_screws(end):
+        y_end = D - OS - 22 if end == "rear" else OS + 22
+        z_hi = (par("FloorTop") + par("RearHeight") if end == "rear" else par("FloorTop") + par("FrontHeight")) - 60
+        zs = lin(par("FloorTop") + 50, z_hi, 5)
+        out = []
+        for x0, dx, side_off in ((0, 1, V(-300, 0, 0)), (W, -1, V(300, 0, 0))):
+            pts = [(V(x0, y_end, z), V(dx, 0, 0)) for z in zs]
+            skin = [(V(x0 + dx * (OS + CORE / 2), D if end == "rear" else 0, z), V(0, -1 if end == "rear" else 1, 0)) for z in zs]
+            if end == "rear":  # side walls come in: their screws come with them; rear skin screws go into the arriving wall
+                out += screws_at(pts, 6, 100, 90, side_off) + screws_at(skin, 5, 50, 90)
+            else:  # front wall comes in: side-wall screws wait in place, front skin screws come with the front wall
+                out += screws_at(pts, 6, 100, 90) + screws_at(skin, 5, 50, 90, V(0, -350, 0))
+        return out
+
     # 7 side walls
     def s7(ax):
         scene(ax, VIEW, ctx=REAR + FLOOR + LEGS, new=[(pid("Left wall - outer skin"), S(l), FILL.get(role(l), (1, 1, 1)), V(-300, 0, 0)) if role(l) == "outer"
                                                      else ("", S(l), FILL.get(role(l), (1, 1, 1)), V(-300, 0, 0)) for l in LEFT] +
               [(pid("Right wall - outer skin"), S(l), FILL.get(role(l), (1, 1, 1)), V(300, 0, 0)) if role(l) == "outer"
-               else ("", S(l), FILL.get(role(l), (1, 1, 1)), V(300, 0, 0)) for l in RIGHT])
+               else ("", S(l), FILL.get(role(l), (1, 1, 1)), V(300, 0, 0)) for l in RIGHT] + corner_screws("rear"))
     page(pdf, step(), "", s7, side=hw_list(("drill", 4), ("screw", 100, 6, "2×5"), ("screw", 50, 5, "2×5"), ("text", "↔ 22  /  37")))
 
     # 8 front wall
     def s8(ax):
-        scene(ax, VIEW, ctx=REAR + FLOOR + LEGS + LEFT + RIGHT, new=[(pid(l) if role(l) == "outer" else "", S(l), FILL.get(role(l), (1, 1, 1)), V(0, -350, 0)) for l in FRONT])
+        scene(ax, VIEW, ctx=REAR + FLOOR + LEGS + LEFT + RIGHT, new=[(pid(l) if role(l) == "outer" else "", S(l), FILL.get(role(l), (1, 1, 1)), V(0, -350, 0)) for l in FRONT] + corner_screws("front"))
     page(pdf, step(), pid("Front wall - outer skin"), s8,
          side=hw_list(("drill", 4), ("screw", 100, 6, "2×5"), ("screw", 50, 5, "2×5")))
 
     # 8b skirt screws: body ring to floor
     def s8b(ax):
-        scene(ax, VIEW, ctx=FLOOR + LEGS, new=[("", S(l), FILL.get(role(l), (1, 1, 1)), V(0, 0, 220)) for l in RING], arrows=False)
+        zs = G + 37
+        pts = [(V(x, 0, zs), V(0, 1, 0)) for x in lin(100, W - 100, 5)] + [(V(x, D, zs), V(0, -1, 0)) for x in lin(100, W - 100, 5)]
+        pts += [(V(0, y, zs), V(1, 0, 0)) for y in lin(120, D - 120, 3)] + [(V(W, y, zs), V(-1, 0, 0)) for y in lin(120, D - 120, 3)]
+        scene(ax, VIEW, ctx=FLOOR + LEGS + RING, new=screws_at(pts, 5, 50, 110))
     page(pdf, step(), "", s8b, side=hw_list(("drill", 4), ("screw", 50, 5, 16), ("text", "↕ 37"), ("text", "front, rear × 5\nsides × 3")),
-         note="Body ring onto the floor. Skirt screws 37 mm above the bottom edge, into the floor battens. Remove them to lift the body off.")
+         note="Body standing on the floor. Skirt screws 37 mm above the bottom edge, into the floor battens. Remove them to lift the body off.")
 
     # 9 gasket + packer + hinges (from behind)
     def s9(ax):
         scene(ax, VIEW_BACK, ctx=BODY + LEGS,
-              new=[("X01", PACKER.copy(), FILL["extra"], V(0, 200, 0))] + [("", h.copy(), FILL["hw"], V(0, 320, 0)) for h in HINGES] +
+              new=[("X01", PACKER.copy(), FILL["extra"], V(0, 200, 0))] +
+                  screws_at([(V(x, D + 15, REAR_TOP - 30), V(0, -1, 0)) for x in lin(60, W - 60, 6)], 5, 50, 90, V(0, 200, 0)) + [("", h.copy(), FILL["hw"], V(0, 320, 0)) for h in HINGES] +
                   [("", g.copy(), (0.25, 0.25, 0.25), V(0, 0, 120)) for g in GASKET])
     page(pdf, step(), "X01 + EPDM", s9, side=hw_list(("screw", 50, 5, 6), ("text", "▭ × 3"), ("screw", 25, 4, 18)))
 
@@ -634,17 +704,36 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
         scene(ax, VIEW, ctx=BODY + LEGS, new=[(pid(l) if role(l) == "outer" else "", S(l), FILL.get(role(l), (1, 1, 1)), V(0, 0, 300)) for l in LID])
     page(pdf, step(), pid("Lid - outer skin"), s10, side=hw_list(("text", "← 25 →  ↓ 40"), ("text", "∠ 110°"), ("chain", "× 2"), ("text", "⊓ × 2")))
 
+    # screen screws: through each spacer into the lid (5), through the sheet into each spacer (4)
+    def screen_screws():
+        out = []
+        for l in SCREEN:
+            if role(l) != "spacer":
+                continue
+            sh = S(l)
+            top = max(sh.Faces, key=lambda f: f.normalAt(*f.ParameterRange[::2]).z)
+            n = top.normalAt(*top.ParameterRange[::2])
+            e = max(top.Edges, key=lambda e: e.Length)
+            u = e.Vertexes[1].Point - e.Vertexes[0].Point
+            L = u.Length
+            u.normalize()
+            c = top.CenterOfMass
+            out += screws_at([(c + u * t, n * -1) for t in lin(-L / 2 + 40, L / 2 - 40, 5)], 4, 40, 70, V(0, 0, 150))
+            out += screws_at([(c + n * 10 + u * t, n * -1) for t in lin(-L / 2 + 70, L / 2 - 70, 4)], 4, 30, 70, V(0, 0, 330))
+        return out
+
     # 11 screen
     def s11(ax):
         scene(ax, VIEW, ctx=BODY + LEGS + LID,
               new=[(pid(l), S(l), (1, 1, 1), V(0, 0, 150)) for l in SCREEN if role(l) == "spacer"] +
-                  [(pid("Screen sheet"), S("Screen sheet"), (0.97, 0.97, 0.97), V(0, 0, 330))])
+                  [(pid("Screen sheet"), S("Screen sheet"), (0.97, 0.97, 0.97), V(0, 0, 330))] + screen_screws())
     page(pdf, step(), f"{pid('Screen spacer L')}–{pid('Screen sheet')[1:]}", s11,
          side=hw_list(("screw", 40, 4, 15), ("screw", 30, 4, 12)))
 
     # baffles: guides on the side walls, rails on the floor, then the baffles drop in
     VIEW_TOP = View(-25, 70)
     bfix = [(pid(l) if l.endswith(" F") else "", S(l), FILL["extra"], V(0, 0, 330)) for l in BAF_FIX]
+    bfix += [it for l in BAF_FIX for it in screws_at(strip_pts(l), 4, 25, 60, V(0, 0, 330))]
 
     def sb1(ax):
         scene(ax, VIEW_TOP, ctx=BODY, new=bfix)
@@ -679,7 +768,8 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
     def s12(ax):
         scene(ax, VIEW_TOP, ctx=BODY + BAF,
               new=[(pid(l) if i in (0, 2) else "", S(l), FILL["extra"], V(0, 0, 380))
-                   for i, l in enumerate(GUIDE_LABELS)])
+                   for i, l in enumerate(GUIDE_LABELS)] +
+              [it for l in GUIDE_LABELS for it in screws_at(strip_pts(l), 4, 25, 60, V(0, 0, 380))])
     gids = [pid(l) for l in GUIDE_LABELS]
     page(pdf, step(), f"{gids[0]}–{gids[-1][1:]}  ·  15 × 30", s12, side=guide_detail,
          note=f"Guide on the floor, flat against the inner skin. 3 screws each. Slot centre {W / 2 - WALL:g} mm from each side wall.")
@@ -699,7 +789,9 @@ with PdfPages(os.path.join(OUT, "assembly-manual.pdf")) as pdf:
     def s15(ax):
         scene(ax, VIEW, ctx=BODY + LEGS + LID + SCREEN,
               new=[("X02", CLAMP_F.copy(), FILL["extra"], V(0, -150, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(0, -110, 0)) for f in FLAPS_F] +
-                  [("X03", CLAMP_S.copy(), FILL["extra"], V(-150, 0, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(-110, 0, 0)) for f in FLAPS_S])
+                  [("X03", CLAMP_S.copy(), FILL["extra"], V(-150, 0, 0))] + [("", f.copy(), (0.88, 0.95, 0.97), V(-110, 0, 0)) for f in FLAPS_S] +
+              screws_at([(V(FX - 30 + BAR_L * k, -19, EZ + EH + 20), V(0, 1, 0)) for k in (1 / 6, 1 / 2, 5 / 6)], 4, 40, 80, V(0, -150, 0)) +
+              screws_at([(V(-19, SY - 30 + BAR_L * k, EZ + EH + 20), V(1, 0, 0)) for k in (1 / 6, 1 / 2, 5 / 6)], 4, 40, 80, V(-150, 0, 0)))
     page(pdf, step(), "X02 + X03", s15, side=hw_list(("text", f"{FLAP_W} × {FLAP_L}  × {2 * FLAP_N}"), ("text", f"X02, X03: {BAR_L:g} × 30"), ("screw", 40, 4, 6), ("text", "↕ 10")))
 
     # demount for transport: lid / body / floor + legs
