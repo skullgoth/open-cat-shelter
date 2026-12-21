@@ -2,7 +2,7 @@
 
 Correspondance entre la [liste générique](../../prototype/p1/shopping-list.md) du prototype P1 et des produits vendus en France. Détail ligne par ligne, avec enseigne, référence et lien : [c1-r2-p1.xlsx](c1-r2-p1.xlsx) (Excel), version imprimable [c1-r2-p1.pdf](c1-r2-p1.pdf). Monnaie : EUR.
 
-**État au 21/12/2026 :** 21 articles sur 28 ont un produit identifié. Leroy Merlin d'abord ; quand Leroy Merlin ne l'a pas, une autre enseigne est indiquée (Brico Dépôt, Castorama, Bricomarché, Mr Bricolage, fournisseur pro). Les 7 restants sont des articles courants (peinture, papier abrasif, dalles, paille…) ou introuvables en grande surface (grenouillère inox).
+**État au 21/12/2026 :** 21 articles sur 31 ont un produit identifié. Leroy Merlin d'abord ; quand Leroy Merlin ne l'a pas, une autre enseigne est indiquée (Brico Dépôt, Castorama, Bricomarché, Mr Bricolage, fournisseur pro). Les 10 restants sont des articles courants (peinture, papier abrasif, dalles, paille, vis des pièces imprimées optionnelles, filament…) ou introuvables en grande surface (grenouillère inox).
 
 **Prix et stock non vérifiés.** Les sites refusent les accès automatisés : les références viennent des adresses des fiches produit (chez Leroy Merlin, le nombre à la fin de l'adresse est la référence ; ailleurs c'est souvent l'EAN). Vérifier en magasin ou dans l'appli, puis passer la ligne en `verified` avec le prix et la date.
 

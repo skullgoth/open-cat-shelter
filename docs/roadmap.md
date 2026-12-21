@@ -31,7 +31,7 @@ The project is developed in revisions, with no build-ready label before verifica
 
 ## Phase 3 — Community evolution
 
-- [ ] Publish editable CAD source plus interoperable exports and printable optional parts.
+- [ ] Publish editable CAD source plus interoperable exports and printable optional parts. Started: [designs/printed](../designs/printed/README.md) (entrance canopy, leg foot).
 - [ ] Add monitoring examples and anonymized prototype observations.
 - [ ] Welcome regional BOMs and validated alternative materials. Framework and first list in place: [sourcing/](../sourcing/README.md) (fr-FR).
 - [ ] Consider independent US customary variant, with actual stock sizes and verified fit.
