@@ -12,6 +12,12 @@ Status: selected architecture for concept exploration; not a fabrication specifi
 
 A fixed double roof plus a full-width front service door was considered. It offers easier access beside a wall and independent roof weight, but introduces a large vertical weather seal, complicates the front entrance and can obstruct the approach during service. A hinged roof is preferred for unobstructed access from above, provided the rear hinge sweep and safe hold-open design are validated.
 
+## Concept render
+
+![C1 shelter, closed and open](../designs/renders/c1-concept.png)
+
+AI-generated concept illustration, not CAD, not to scale and not a manufacturing guide. It communicates the intended access, roof geometry and optional camera. Opening proportions, actual hinges and stay, feet, fasteners, finishes, tray, seals, vent details, and clearances are not engineering specifications. The drawing omits the optional weather flaps and detailed drip control.
+
 ## Geometry
 
 Use the following as a starting envelope, not cut dimensions.
@@ -75,7 +81,7 @@ Two openings provide passive air exchange. Evaluate small protected high-level v
 
 ## Before fabrication
 
-- Produce coherent concept images (illustrative, not dimensional).
+- Review the concept image and resolve the indicated differences before CAD.
 - Resolve mounting details, support stability, roof swing, runoff, cross-section and cleaning procedure.
 - Select editable CAD format and parametrized stock sizes; design exact panel joints and openings.
 - Check every critical clearance in the left and right variants.
