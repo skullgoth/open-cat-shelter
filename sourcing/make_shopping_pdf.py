@@ -26,8 +26,8 @@ ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from sheets import read_rows  # noqa: E402
 
-BUILDS = {"c1-r1.1-p1": os.path.join(ROOT, "prototype", "p1", "shopping-list.xlsx")}
-TITLE = {"c1-r1.1-p1": "OpenCatShelter C1 r1.1 · P1"}
+BUILDS = {"c1-r2-p1": os.path.join(ROOT, "prototype", "p1", "shopping-list.xlsx")}
+TITLE = {"c1-r2-p1": "OpenCatShelter C1 r2 · P1"}
 
 LABELS = {
     "en": dict(title="Shopping list", generic="Generic list: what to look for in any country. Local products: sourcing/",

@@ -1,4 +1,4 @@
-"""Cut plan for prototype P1 (C1 r1.1, method 1).
+"""Cut plan for prototype P1 (C1 r2, method 1).
 
 Reads designs/cad/exports/cutlist.xlsx, places every part on stock and writes:
 
@@ -56,7 +56,16 @@ def group_of(r):
 
 groups = {}
 for r in rows:
-    groups.setdefault(group_of(r), []).append((r["id"], float(r["length_mm"]), float(r["width_mm"]), r["part"]))
+    g, L, Wd = group_of(r), float(r["length_mm"]), float(r["width_mm"])
+    if g == "xps" and min(L, Wd) > min(BOARD):
+        # insulation larger than a board: butt-jointed strips, each as wide as a board allows
+        long_, short = max(L, Wd), min(L, Wd)
+        n = int(-(-short // min(BOARD)))
+        for k in range(n):
+            w = min(BOARD) if k < n - 1 else round(short - (n - 1) * min(BOARD), 1)
+            groups.setdefault(g, []).append((f"{r['id']}{'abcdefgh'[k]}", long_, w, r["part"] + f" (strip {k + 1}/{n}, butt joint)"))
+        continue
+    groups.setdefault(g, []).append((r["id"], L, Wd, r["part"]))
 
 # Prototype additions (build guide), cut from the outer-skin sheet offcuts
 outer_t = [g for g in groups if g.startswith("ply")]
@@ -65,7 +74,7 @@ wall = sum(float(r["thickness_mm"]) for r in rows if r["part"].startswith("Front
            and r["part"].endswith(("outer skin", "inner skin", "batten bottom")))
 width = max(float(r["length_mm"]) for r in rows if r["part"] == "Front wall - outer skin")
 EXTRA = [("X01", width, 60.0, "Hinge packer strip, rear wall")]
-EXTRA += [(f"X0{i}", 200.0, 30.0, "PVC strip clamp bar") for i in (2, 3)]
+EXTRA += [(f"X0{i}", 240.0, 30.0, "PVC strip clamp bar") for i in (2, 3)]
 groups[outer] += EXTRA
 
 
@@ -172,7 +181,7 @@ for g in sorted(k for k in groups if k.startswith("batten")):
 BAR_GROUPS.append(("Post 70 x 70, 2400 mm", ffd(groups["post"], BAR, BATTEN_KERF)))
 
 placed_ids = [p[0] for _, _, pl, _ in LAYOUTS for p in pl] + [p[0] for _, bars in BAR_GROUPS for b in bars for p in b["parts"]]
-expected = [r["id"] for r in rows] + [e[0] for e in EXTRA]
+expected = [p[0] for g in groups.values() for p in g]
 assert sorted(placed_ids) == sorted(expected), "every part must be placed exactly once"
 
 # ---------------------------------------------------------------- outputs
@@ -190,7 +199,7 @@ with PdfPages(os.path.join(HERE, "cut-plan.pdf")) as pdf:
         ax.set_xlim(-50, W + 50)
         ax.set_ylim(H + 60, -50)
         ax.set_aspect("equal")
-        ax.set_title(f"OpenCatShelter C1 r1.1 - prototype P1 cut plan - {title} ({W:.0f} x {H:.0f} mm)", fontsize=10)
+        ax.set_title(f"OpenCatShelter C1 r2 - prototype P1 cut plan - {title} ({W:.0f} x {H:.0f} mm)", fontsize=10)
         ax.text(0, H + 40, f"Kerf {kerf:.0f} mm. Rectangles only: cut slopes and openings at home from the drawings. "
                 "Blue = CAD part (id = cut list), orange = prototype addition (build guide).", fontsize=7, va="top")
         ax.axis("off")

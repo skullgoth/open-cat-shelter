@@ -5,9 +5,11 @@ A shelter for stray cats, not a lab product: checks are common sense, done by ey
 ## Before the first cat
 
 - **Insulation hidden:** no foam visible anywhere, inside or outside, lid open or closed.
-- **Both exits clear:** both openings free, flaps swing both ways, nothing latches or jams.
+- **Both exits clear:** both entrances free, flaps swing both ways, nothing latches or jams.
+- **Nests reachable:** a cat gets from each entrance past its baffle into its nest.
 - **Nothing sharp:** no splinter, screw tip, proud screw head or sharp corner inside or around the openings.
 - **Lid works:** opens, stays open by itself, closes and stays closed.
+- **Comes apart:** lid, body and floor separate and go back together.
 - **Stable:** does not rock or tip when pushed at the top.
 - **Dry after rain:** after the first real rain, inside and straw are dry.
 

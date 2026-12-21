@@ -54,6 +54,7 @@ PANELS = collections.OrderedDict([
     ("Roof lid", ("xy", 2, LID_PL, "lid local frame, front edge at the bottom")),
     ("Roof screen", ("xy", 2, LID_PL, "screen local frame, front edge at the bottom")),
     ("Divider", ("yz", 0, None, "seen from the left")),
+    ("Baffles", ("xz", 1, None, "seen from the front")),
     ("Legs", ("xz", 1, None, "")),
 ])
 IDX = {"x": 0, "y": 1, "z": 2}
@@ -259,7 +260,7 @@ W, D, T, G = v("Width"), v("Depth"), v("Wall"), v("GroundClearance")
 O, F, I, B = v("OuterSkin"), v("Core"), v("InnerSkin"), v("Batten")
 ez, eh, ew = v("EntryZ"), v("EntryHeight"), v("EntryWidth")
 fx, sy = v("FrontEntryX"), v("SideEntryY")
-all_shape = Part.makeCompound([o.Shape for o in parts if o.BomPanel != "Divider"])
+all_shape = Part.makeCompound([o.Shape for o in parts if o.BomPanel not in ("Divider", "Baffles")])
 bb_all = all_shape.BoundBox
 panel_list = [p for p in PANELS if any(r["panel"] == p for r in rows)]
 n_sheets = 3 + len(panel_list)
@@ -366,7 +367,7 @@ with PdfPages(pdf_path) as pdf:
         prs = [r for r in rows if r["panel"] == panel]
         mapping, ni, tr, note = PANELS[panel]
         layers = [("outer", "Outer skin"), ("batten", "Core: battens + insulation"), ("inner", "Inner skin")]
-        if panel in ("Roof screen", "Divider", "Legs", "Side opening framing"):
+        if panel in ("Roof screen", "Divider", "Baffles", "Legs", "Side opening framing"):
             layers = [(None, "Parts")]
         fig = plt.figure(figsize=A3)
         frame(fig, f"{panel} - {note}", sheet, n_sheets)

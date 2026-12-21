@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from sheets import columns, read_rows  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILDS = {"c1-r1.1-p1": os.path.join(HERE, "..", "prototype", "p1", "shopping-list.xlsx")}
+BUILDS = {"c1-r2-p1": os.path.join(HERE, "..", "prototype", "p1", "shopping-list.xlsx")}
 COLUMNS = ["key", "qty", "store", "product", "store_ref", "url", "pack", "unit_price",
            "currency", "checked_on", "status", "notes"]
 STATUS = {"verified", "listed", "substitute", "missing"}
