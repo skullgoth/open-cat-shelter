@@ -15,8 +15,8 @@ The project is developed in revisions, with no build-ready label before verifica
 ## Phase 1 — Design
 
 - [x] Compare concept architectures and select a hinged double-roof reference.
-- [x] Model mirrored entrances, enclosed insulation and full roof travel in parametric metric CAD.
-- [ ] Resolve roof hardware, edge sealing and maintenance access on a physical prototype.
+- [x] Model a single-sheet shell, mirrored entrances and full roof travel in parametric metric CAD.
+- [ ] Confirm the saw-and-drill assembly, roof hardware, edge sealing and maintenance access on a physical prototype.
 - [ ] Produce dimensioned drawings, sections and exploded assembly.
 - [ ] Exact stock dimensions, BOM, cut lists, hardware and cut optimization.
 - [ ] Review build access, clearances, tolerances, drainage, ventilation and animal safety.
@@ -24,8 +24,8 @@ The project is developed in revisions, with no build-ready label before verifica
 ## Phase 2 — Build and verify
 
 - [ ] Construct one passive prototype with conventional methods.
-- [ ] Inspect exits, stability, rain resistance, cleaning and insulation enclosure.
-- [ ] Test weather exposure and compare indoor/outdoor temperature and humidity.
+- [ ] Inspect exits, stability, rain resistance, cleaning and bedding clearance.
+- [ ] Verify cold-weather suitability of the single-skin shell with dry straw and compare indoor/outdoor temperature and humidity.
 - [ ] Document issues and revise design.
 - [ ] Validate separately any printed or heated accessories before use.
 - [ ] Publish a tagged build-ready revision only when verified requirements are met.

@@ -5,7 +5,7 @@ Status: selected architecture with a [parametric FreeCAD model](../designs/cad/R
 ## Decisions
 
 - A standard, site-independent single-cat module; mirror the side opening and its complementary front position to suit the installation.
-- Passive four-season shell with an insulated monopitch roof and a separate ventilated solar/rain screen. The **entire roof assembly opens as one unit**.
+- A single-sheet plywood shell designed for a saw and drill. The sloped plywood lid and its ventilated rain screen open as one unit.
 - The rear-hinged roof opens to 180° for access from above, with no integrated gas strut, stay or hold-open device.
 - No fixed budget ceiling at concept stage. Record estimated cost and alternatives so that builders can choose suitable local materials.
 - No electricity or 3D printing is required to build or operate the base shelter. Heating, camera, sensors and printed accessories are optional.
@@ -29,7 +29,7 @@ AI-generated concept illustration of the entrance layout, double roof and option
 | Bottom left | No | Yes |
 | Bottom right | Yes | Yes |
 
-All four configurations share the same passive enclosure, roof, insulation and two escape routes. The optional camera and baffle are independent; either can be fitted or removed without changing the base structure. The removable baffle runs down the center from front to back and divides the floor into left and right sleeping areas. A low pass-through near the front end connects the two areas. The left area offers shelter from a front draft, and the right area offers shelter from a draft entering the left-side opening. Check the pass-through and both exits with bedding installed, along with camera coverage, divider attachment and cleaning access. Final geometry will be resolved in CAD.
+All four configurations share the same passive enclosure, roof and two escape routes. The optional camera and baffle are independent; either can be fitted or removed without changing the base structure. The divider lifts out of screwed-on guides. It divides the floor into left and right sleeping areas linked by a low passage near the front. The left area offers shelter from a front draft, and the right area offers shelter from a draft entering the left-side opening. Check the passage and both exits with bedding installed, along with camera coverage and cleaning access.
 
 The AI-generated images are concept illustrations; minor differences in finishes, opening proportions, and depicted roof hardware are not meaningful specifications.
 
@@ -43,14 +43,14 @@ Use the following as a starting envelope, not cut dimensions.
 | Clear interior depth | 450 mm |
 | Clear interior height, front/rear | 380 / 460 mm |
 | Floor underside above ground | 200 mm |
-| Shell wall assembly, provisional | 15 + 40 + 9 = 64 mm |
-| Approximate body footprint | 728 × 578 mm |
+| Exterior-use plywood, provisional | 18 mm |
+| Body footprint | 636 × 486 mm |
 | Clear passage at both entrances | 150 × 170 mm |
 | Interior entrance sill, provisional | 50–80 mm |
 | Ventilated secondary roof gap, provisional | 25–40 mm |
-| Approximate overall height | 730–820 mm, pending roof and support geometry |
+| Approximate overall height, closed | 731 mm, pending weather cover and hardware |
 
-Body footprint assumes the side and front/rear wall stacks have the same thickness; the roof overhang, drip edge and hinge clearance add to the envelope. The interior height difference corresponds to a slope of about 10° along the inside depth. Final roof pitch must satisfy the selected roofing membrane and drainage details.
+The roof overhang, drip edge and hinge clearance add to the body footprint. The interior height difference gives a slope of about 10° along the inside depth. Check that the selected weather cover suits that pitch.
 
 ## Layout
 
@@ -72,15 +72,15 @@ Left-exit variant without the removable divider, top view (not to scale). Mirror
 
 The front entrance stays on the right, and the opening on the left side wall sits toward the front corner. The two entrances lead into opposite sides of the module when the divider is fitted. Clear flexible PVC strips hang at both exterior openings. Both exits remain usable with the strips fitted or removed, and without power. The exterior approach to both openings must remain clear even when placed next to a fence or shed. A removable, stable broad landing/step may be useful for less agile cats; it must not obstruct either escape route.
 
-## Shell and thermal concept
+## Shell and seasonal comfort
 
-From outside to inside, an initial wall stack is exterior-grade plywood, a framed rigid insulating core and a smooth sealed liner. Candidate thicknesses are 15 / 40 / 9 mm. The wall, floor and lid cores sit inside solid timber perimeter frames. Timber lining surrounds both entrance cutouts through the insulated layer. Seal the exposed timber and plywood edges and verify the assembled joints under weather exposure. Actual stock, timber durability, fasteners, finishes, vapour/moisture strategy and panel joinery require review.
+Each wall, the floor and the lid are single pieces of exterior-use plywood. The side walls are trapezoids cut square through the sheet. The front and rear overlap the ends of the sides and screw into square corner cleats, with no routed joints or built-up panels. Cut the entrances while the panels are flat, then smooth and seal their edges and the remaining cut edges before assembly. The openings expose only the edge of the exterior-use sheet.
 
-The floor is insulated beneath the accessible sleeping surface; a shallow removable washable liner or tray facilitates bedding replacement. In winter, use dry straw in the unheated version and leave both exits clear. In summer, reduce or remove insulating bedding, provide shade and maintain passive airflow. The design is not intended to cool below ambient temperature or provide guaranteed protection in severe heat.
+The raised floor takes replaceable dry straw as winter bedding. A shallow lift-out tray is optional if it clears both exits and the divider passage. The divider and PVC strips limit direct drafts. Straw protects the resting area locally. Cold-weather suitability of the single-skin shell still needs temperature and moisture measurements on the unoccupied prototype. Provide shade and maintain passive airflow in warm weather. [Alley Cat Allies bedding guidance](https://www.alleycat.org/community-cat-care/straw-not-hay-for-outdoor-cat-shelters/)
 
 ### Roof
 
-The lower roof is the insulated weather enclosure, with a continuous seal at the wall rim. The upper roof is a removable light-coloured weather/solar screen, separated by an open, ventilated gap. Air in the gap is not indoor air: do not directly vent sleeping-space moisture into a concealed, undrainable roof cavity.
+The lower roof is a single plywood lid. A compressible gasket at the wall rim must span the variable gap over the square-cut end walls. The light-coloured upper weather screen mounts on screw-on spacers over an open, ventilated gap. Route runoff and keep that gap open to the outdoors.
 
 The high rear edge contains hinges; the roof slopes towards the front. Overhangs and drip control must route runoff away from both entrances, and roof-edge/hinge details must not trap water against a wall or fence. A closed latch resists wind uplift. The roof folds back to 180° for maintenance. The roof assembly should be removable or repairable with ordinary tools. Verify the installed open-lid resting position, lifting effort, wind exposure and hinge loads on the prototype.
 
@@ -98,6 +98,6 @@ Two openings provide passive air exchange. Evaluate small protected high-level v
 
 - Review the parametric model before releasing fabrication drawings.
 - Resolve mounting details, support stability, roof swing, runoff, cross-section and cleaning procedure.
-- Resolve exact panel joints, hardware, sealed edges and stock sizes.
+- Verify common stock sizes, fastener lengths, the lid gasket, weather screen and hardware.
 - Check every critical clearance in the left and right variants.
 - Publish dimensioned drawings, BOM, cut lists, assembly order and test criteria together. Do not order or cut materials based on this concept.

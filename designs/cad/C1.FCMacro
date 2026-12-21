@@ -12,11 +12,9 @@ PARAMETERS = (
     ("ClearDepth", "450 mm", "Inside depth"),
     ("FrontHeight", "380 mm", "Inside height at the front"),
     ("RearHeight", "460 mm", "Inside height at the rear"),
-    ("OuterSkin", "15 mm", "Outer shell skin"),
-    ("Insulation", "40 mm", "Wall, floor and lid insulation"),
-    ("InnerSkin", "9 mm", "Inner shell skin"),
-    ("PanelEdge", "30 mm", "Solid timber closure around every insulation panel"),
-    ("EntryReveal", "22 mm", "Solid timber lining around each exterior opening"),
+    ("Panel", "18 mm", "Exterior plywood for the walls, floor, lid and divider"),
+    ("CornerCleat", "30 mm", "Square stock for internal corner cleats"),
+    ("CleatTopGap", "20 mm", "Clearance between corner cleats and the front roof seat"),
     ("GroundClearance", "200 mm", "Clearance under the floor"),
     ("Leg", "65 mm", "Square leg section"),
     ("EntryWidth", "150 mm", "Clear opening width"),
@@ -24,8 +22,11 @@ PARAMETERS = (
     ("EntrySill", "60 mm", "Exterior opening above the floor"),
     ("CornerOffset", "35 mm", "Clear wall between entrance and inside corner"),
     ("EntryRadius", "24 mm", "Opening corner radius"),
-    ("Divider", "12 mm", "Removable plywood divider"),
     ("DividerGap", "4 mm", "Divider clearance under the lid"),
+    ("DividerEndGap", "2 mm", "Divider clearance at each end"),
+    ("GuideGap", "1 mm", "Side clearance at each divider guide"),
+    ("GuideSize", "20 mm", "Square stock for screwed-on divider guides"),
+    ("GuideHeight", "70 mm", "Height of divider guide stock"),
     ("StripThickness", "1.5 mm", "Flexible PVC thickness"),
     ("StripGap", "1 mm", "Gap between PVC strips in the model"),
     ("FrontOverhang", "40 mm", "Front overhang at lower lid face"),
@@ -38,17 +39,16 @@ PARAMETERS = (
     ("AxisLift", "18 mm", "Hinge axis above the projected wall top"),
     ("OpenAngle", "180 deg", "Roof rotation from closed (0 to 180 deg)"),
     ("MirrorSide", "0", "0 for left-side opening, 1 for right-side opening"),
-    ("Wall", "=OuterSkin + Insulation + InnerSkin", "Wall and floor stack"),
-    ("Width", "=ClearWidth + 2 * Wall", "Outside body width"),
-    ("Depth", "=ClearDepth + 2 * Wall", "Outside body depth"),
-    ("FloorTop", "=GroundClearance + Wall", "Finished floor elevation"),
+    ("Width", "=ClearWidth + 2 * Panel", "Outside body width"),
+    ("Depth", "=ClearDepth + 2 * Panel", "Outside body depth"),
+    ("FloorTop", "=GroundClearance + Panel", "Finished floor elevation"),
     ("Slope", "=(RearHeight - FrontHeight) / ClearDepth", "Rise per unit depth"),
     ("Pitch", "=atan(Slope)", "Roof angle"),
-    ("NearEntry", "=Wall + CornerOffset", "Opening edge near its corner"),
+    ("NearEntry", "=Panel + CornerOffset", "Opening edge near its corner"),
     ("FrontEntryX", "=NearEntry + (1 - MirrorSide) * (Width - 2 * NearEntry - EntryWidth)", "Front opening start"),
-    ("SideEntryX", "=MirrorSide * (Width - Wall)", "Side wall opening plane"),
+    ("SideEntryX", "=MirrorSide * (Width - Panel)", "Side wall opening plane"),
     ("HingeY", "=Depth + AxisOffset", "Hinge center depth"),
-    ("HingeZ", "=FloorTop + FrontHeight + Slope * (HingeY - Wall) + AxisLift", "Hinge center elevation"),
+    ("HingeZ", "=FloorTop + FrontHeight + Slope * (HingeY - Panel) + AxisLift", "Hinge center elevation"),
     ("RoofY", "=-HingeY - FrontOverhang", "Roof front relative to the hinge"),
     ("RoofZ", "=Slope * RoofY - AxisLift + SealGap", "Roof underside relative to the hinge"),
     ("RoofWidth", "=Width + 2 * SideOverhang", "Roof width"),
@@ -57,7 +57,6 @@ PARAMETERS = (
 
 WOOD = (0.76, 0.55, 0.35)
 LINER = (0.90, 0.82, 0.68)
-CORE = (0.75, 0.84, 0.68)
 METAL = (0.59, 0.64, 0.68)
 PVC = (0.76, 0.89, 0.94)
 
@@ -132,7 +131,7 @@ def build():
             tool.Visibility = False
         return obj
 
-    def opening(name, origin, plane, width, height, thickness, radius="EntryRadius"):
+    def opening(name, origin, plane, width, height, thickness):
         # Map the profile coordinates u, v and extrusion w to world coordinates.
         axis, angle = ((1, 0, 0), "90 deg") if plane == "front" else ((1, 1, 1), "120 deg")
 
@@ -140,7 +139,7 @@ def build():
             offsets = (u, f"-({w})", v) if plane == "front" else (w, u, v)
             return tuple(f"({start}) + ({offset})" for start, offset in zip(origin, offsets))
 
-        r = radius
+        r = "EntryRadius"
         u_far, v_far = f"({width}) - {r}", f"({height}) - {r}"
         faces = [
             box(name + "CrossU", name, tools, (width, f"({height}) - 2 * {r}", thickness),
@@ -157,7 +156,7 @@ def build():
         return fuse, position, axis, angle
 
     tools = group("Tools", "Construction tools")
-    shell = group("Shell", "01  Insulated shell and feet")
+    shell = group("Shell", "01  Plywood shell, cleats and feet")
     accessories = group("Accessories", "02  Removable accessories")
     curtain = group("Curtains", "PVC strip curtains", accessories)
     divider_group = group("DividerAssembly", "Center wind divider", accessories)
@@ -165,113 +164,71 @@ def build():
     lid = group("Roof", "04  Hinged roof assembly", kind="App::Part")
     place(lid, ("0 mm", "HingeY", "HingeZ"), angle="-OpenAngle")
 
-    # The same roof plane cuts every wall layer, including the rear wall.
-    trim = box("RoofTrim", "Above the roof seat", tools,
+    # Only the side elevation is sloped. Every cut is square through the sheet.
+    trim = box("RoofTrim", "Above the side wall profile", tools,
                ("Width + 20 mm", "3 * Depth", "RearHeight + Depth"),
-               ("-10 mm", "Wall - Depth", "FloorTop + FrontHeight - Slope * Depth"),
+               ("-10 mm", "Panel - Depth", "FloorTop + FrontHeight - Slope * Depth"),
                angle="Pitch")
-    core_trim = box("WallCoreTrim", "Insulation stops below the top rail", tools,
-                    ("Width + 20 mm", "3 * Depth", "RearHeight + Depth"),
-                    ("-10 mm", "Wall - Depth", "FloorTop + FrontHeight - Slope * Depth - PanelEdge"),
-                    angle="Pitch")
     front_tool, front_pos, front_axis, front_angle = opening(
-        "FrontOpening", ("FrontEntryX", "Wall + 1 mm", "FloorTop + EntrySill"),
-        "front", "EntryWidth", "EntryHeight", "Wall + 2 mm")
+        "FrontOpening", ("FrontEntryX", "Panel + 1 mm", "FloorTop + EntrySill"),
+        "front", "EntryWidth", "EntryHeight", "Panel + 2 mm")
     side_tool, side_pos, side_axis, side_angle = opening(
         "SideOpening", ("SideEntryX - 1 mm", "NearEntry", "FloorTop + EntrySill"),
-        "side", "EntryWidth", "EntryHeight", "Wall + 2 mm")
-    front_reveal, _, _, _ = opening(
-        "FrontRevealClearance", ("FrontEntryX - EntryReveal", "Wall + 1 mm", "FloorTop + EntrySill - EntryReveal"),
-        "front", "EntryWidth + 2 * EntryReveal", "EntryHeight + 2 * EntryReveal", "Wall + 2 mm",
-        "EntryRadius + EntryReveal")
-    side_reveal, _, _, _ = opening(
-        "SideRevealClearance", ("SideEntryX - 1 mm", "NearEntry - EntryReveal", "FloorTop + EntrySill - EntryReveal"),
-        "side", "EntryWidth + 2 * EntryReveal", "EntryHeight + 2 * EntryReveal", "Wall + 2 mm",
-        "EntryRadius + EntryReveal")
+        "side", "EntryWidth", "EntryHeight", "Panel + 2 mm")
 
-    stationary = []
-    insulation_panels = []
-    layers = (
-        ("Outer", "outer skin", "0 mm", "OuterSkin", WOOD),
-        ("Core", "insulation", "OuterSkin", "Insulation", CORE),
-        ("Inner", "inner liner", "OuterSkin + Insulation", "InnerSkin", LINER),
-    )
-    for suffix, label, offset, thickness, color in layers:
-        floor_z = f"GroundClearance + {offset}"
-        if suffix == "Core":
-            floor_stock = box("FloorCoreStock", "Floor middle-layer envelope", tools,
-                              ("Width", "Depth", thickness), ("0 mm", "0 mm", floor_z))
-            floor_core = box("FloorCore", "Floor — inset insulation", shell,
-                             ("Width - 2 * PanelEdge", "Depth - 2 * PanelEdge", thickness),
-                             ("PanelEdge", "PanelEdge", floor_z), CORE)
-            floor_frame = boolean("Cut", "FloorFrame", "Floor — solid perimeter frame",
-                                  shell, floor_stock, floor_core, WOOD)
-            stationary.extend((floor_core, floor_frame))
-            insulation_panels.append(floor_core)
-        else:
-            stationary.append(box("Floor" + suffix, "Floor — " + label, shell,
-                                  ("Width", "Depth", thickness), ("0 mm", "0 mm", floor_z), color))
-        # Full-length end walls cap the side wall laminations.
-        sides = (
-            ("Front", ("Width", thickness), ("0 mm", offset), front_tool, front_reveal, 0),
-            ("Rear", ("Width", thickness), ("0 mm", f"Depth - ({offset}) - {thickness}"), None, None, 0),
-            ("Left", (thickness, "ClearDepth"), (offset, "Wall"), side_tool, side_reveal, 1),
-            ("Right", (thickness, "ClearDepth"), (f"Width - ({offset}) - {thickness}", "Wall"), side_tool, side_reveal, 1),
-        )
-        for wall, size, base, doorway, reveal, span in sides:
-            name = wall + suffix
-            raw = box(name + "Stock", wall + " wall stock", tools,
-                      (*size, "RearHeight + Wall"), (*base, "FloorTop"), color)
-            sloped = boolean("Cut", name + "Seat", wall + " wall — " + label,
-                             tools if doorway is not None or suffix == "Core" else shell, raw, trim, color)
-            if suffix == "Core":
-                pocket_size = list(size)
-                pocket_base = list(base)
-                pocket_size[span] = f"({size[span]}) - 2 * PanelEdge"
-                pocket_base[span] = f"({base[span]}) + PanelEdge"
-                pocket_stock = box(name + "PocketStock", wall + " insulation stock", tools,
-                                   (*pocket_size, "RearHeight + Wall"),
-                                   (*pocket_base, "FloorTop + PanelEdge"), CORE)
-                inset = boolean("Cut", name + "Pocket", wall + " wall — inset insulation",
-                                shell if reveal is None else tools, pocket_stock, core_trim, CORE)
-                core = inset if reveal is None else boolean(
-                    "Cut", name + "Insulation", wall + " wall — inset insulation", shell, inset, reveal, CORE)
-                frame = boolean("Cut", wall + "FrameStock", wall + " solid frame stock",
-                                shell if doorway is None else tools, sloped, core, WOOD)
-                if doorway is not None:
-                    frame = boolean("Cut", wall + "Frame", wall + " wall — frame and entrance lining",
-                                    shell, frame, doorway, WOOD)
-                stationary.extend((core, frame))
-                insulation_panels.append(core)
-            else:
-                wall_panel = sloped if doorway is None else boolean(
-                    "Cut", name + "Panel", wall + " wall — " + label, shell, sloped, doorway, color)
-                stationary.append(wall_panel)
+    floor = box("Floor", "Floor panel", shell, ("Width", "Depth", "Panel"),
+                ("0 mm", "0 mm", "GroundClearance"))
+    # End walls overlap the side edges and keep their top cuts at 90 degrees.
+    front_stock = box("FrontStock", "Front panel before doorway cut", tools,
+                      ("Width", "Panel", "FrontHeight - Slope * Panel"),
+                      ("0 mm", "0 mm", "FloorTop"))
+    front = boolean("Cut", "FrontPanel", "Front panel", shell, front_stock, front_tool, WOOD)
+    rear = box("RearPanel", "Rear panel", shell, ("Width", "Panel", "RearHeight"),
+               ("0 mm", "Depth - Panel", "FloorTop"))
+    stationary = [floor, front, rear]
+    for wall, x in (("Left", "0 mm"), ("Right", "Width - Panel")):
+        raw = box(wall + "Stock", wall + " panel blank", tools,
+                  ("Panel", "ClearDepth", "RearHeight"), (x, "Panel", "FloorTop"))
+        profile = boolean("Cut", wall + "Profile", wall + " trapezoidal profile",
+                          tools, raw, trim, WOOD)
+        stationary.append(boolean("Cut", wall + "Panel", wall + " panel", shell, profile, side_tool, WOOD))
+
+    for i, x in enumerate(("Panel", "Width - Panel - CornerCleat"), 1):
+        for j, y in enumerate(("Panel", "Depth - Panel - CornerCleat"), 1):
+            stationary.append(box(f"CornerCleat{i}{j}", "Square corner cleat", shell,
+                                  ("CornerCleat", "CornerCleat", "FrontHeight - CleatTopGap"),
+                                  (x, y, "FloorTop")))
 
     for i, (x, y) in enumerate((("0 mm", "0 mm"), ("Width - Leg", "0 mm"),
                                 ("0 mm", "Depth - Leg"), ("Width - Leg", "Depth - Leg")), 1):
         stationary.append(box(f"Foot{i}", f"Leg {i}", shell, ("Leg", "Leg", "GroundClearance"),
                               (x, y, "0 mm")))
 
-    divider_stock = box("DividerStock", "Divider stock", tools, ("Divider", "ClearDepth", "RearHeight"),
-                        ("(Width - Divider) / 2", "Wall", "FloorTop"), LINER)
+    divider_stock = box("DividerStock", "Divider blank", tools,
+                        ("Panel", "ClearDepth - 2 * DividerEndGap", "RearHeight"),
+                        ("(Width - Panel) / 2", "Panel + DividerEndGap", "FloorTop"), LINER)
     divider_trim = box("DividerTrim", "Divider clearance", tools,
                        ("Width + 20 mm", "3 * Depth", "RearHeight + Depth"),
-                       ("-10 mm", "Wall - Depth", "FloorTop + FrontHeight - Slope * Depth - DividerGap"),
+                       ("-10 mm", "Panel - Depth", "FloorTop + FrontHeight - Slope * Depth - DividerGap"),
                        angle="Pitch")
     divider_blank = boolean("Cut", "DividerBlank", "Divider with sloping top",
                             tools, divider_stock, divider_trim, LINER)
     divider_tool, _, _, _ = opening(
-        "DividerPassage", ("(Width - Divider) / 2 - 1 mm", "NearEntry", "FloorTop - EntryRadius"),
-        "side", "EntryWidth", "EntryHeight + EntryRadius", "Divider + 2 mm")
+        "DividerPassage", ("(Width - Panel) / 2 - 1 mm", "NearEntry", "FloorTop - EntryRadius"),
+        "side", "EntryWidth", "EntryHeight + EntryRadius", "Panel + 2 mm")
     divider = boolean("Cut", "DividerPanel", "Full-depth divider with low passage",
                       divider_group, divider_blank, divider_tool, LINER)
     stationary.append(divider)
+    for i, x in enumerate(("(Width - Panel) / 2 - GuideGap - GuideSize",
+                           "(Width + Panel) / 2 + GuideGap"), 1):
+        for j, y in enumerate(("Panel", "Depth - Panel - GuideSize"), 1):
+            stationary.append(box(f"DividerGuide{i}{j}", "Screw-on divider guide", shell,
+                                  ("GuideSize", "GuideSize", "GuideHeight"), (x, y, "FloorTop")))
 
     for name, cutter, pos, axis, angle, w in (
-        ("Front", front_tool, front_pos, front_axis, front_angle, "Wall - StripThickness"),
+        ("Front", front_tool, front_pos, front_axis, front_angle, "Panel - StripThickness"),
         ("Side", side_tool, side_pos, side_axis, side_angle,
-         "1 mm + MirrorSide * (Wall - StripThickness)"),
+         "1 mm + MirrorSide * (Panel - StripThickness)"),
     ):
         for i in range(4):
             blank = box(f"{name}StripBlank{i + 1}", "PVC strip stock", tools,
@@ -281,28 +238,20 @@ def build():
             boolean("Common", f"{name}Strip{i + 1}", f"{name} PVC strip {i + 1}",
                     curtain, blank, cutter, PVC, 65)
 
-    def roof_layer(name, label, height, offset, color, inset="0 mm"):
-        return box(name, label, lid, (f"RoofWidth - 2 * {inset}", f"RoofLength - 2 * {inset}", height),
-                   (f"-SideOverhang + {inset}", f"RoofY + {inset} * cos(Pitch) - ({offset}) * sin(Pitch)",
-                    f"RoofZ + {inset} * sin(Pitch) + ({offset}) * cos(Pitch)"), color, angle="Pitch")
-
-    lid_stock = roof_layer("LidCoreStock", "Roof middle-layer envelope", "Insulation", "InnerSkin", WOOD)
-    lid_core = roof_layer("LidCore", "Roof — inset insulation", "Insulation", "InnerSkin", CORE, "PanelEdge")
-    lid_frame = boolean("Cut", "LidFrame", "Roof — solid perimeter frame", lid, lid_stock, lid_core, WOOD)
-    insulation_panels.append(lid_core)
+    def roof_sheet(name, label, thickness, offset, color):
+        return box(name, label, lid, ("RoofWidth", "RoofLength", thickness),
+                   ("-SideOverhang", f"RoofY - ({offset}) * sin(Pitch)",
+                    f"RoofZ + ({offset}) * cos(Pitch)"), color, angle="Pitch")
 
     moving = [
-        roof_layer("LidLiner", "Lid interior liner", "InnerSkin", "0 mm", LINER),
-        lid_core,
-        lid_frame,
-        roof_layer("LidDeck", "Lid exterior deck", "OuterSkin", "InnerSkin + Insulation", WOOD),
-        roof_layer("RoofScreen", "Vented weather screen", "WeatherScreen", "Wall + RoofGap", METAL),
+        roof_sheet("LidDeck", "Single plywood lid", "Panel", "0 mm", WOOD),
+        roof_sheet("RoofScreen", "Vented weather screen", "WeatherScreen", "Panel + RoofGap", METAL),
     ]
     for i, x in enumerate(("15 mm", "Width - 40 mm"), 1):
         for j, along in enumerate(("35 mm", "RoofLength - 65 mm"), 1):
             moving.append(box(f"ScreenSpacer{i}{j}", "Screen spacer", lid, ("25 mm", "30 mm", "RoofGap"),
-                              (x, f"RoofY + ({along}) * cos(Pitch) - Wall * sin(Pitch)",
-                               f"RoofZ + ({along}) * sin(Pitch) + Wall * cos(Pitch)"), METAL,
+                              (x, f"RoofY + ({along}) * cos(Pitch) - Panel * sin(Pitch)",
+                               f"RoofZ + ({along}) * sin(Pitch) + Panel * cos(Pitch)"), WOOD,
                               angle="Pitch"))
     for i, x in enumerate(("70 mm", "Width - 120 mm"), 1):
         cylinder(f"HingePin{i}", f"Hinge pin envelope {i}", hinge, "5 mm", "50 mm",
@@ -313,8 +262,6 @@ def build():
         for item in tools.Group:
             item.Visibility = False
         tools.Visibility = False
-        for item in insulation_panels:
-            item.Visibility = True
     return doc, stationary, moving
 
 
@@ -323,37 +270,29 @@ def check_geometry(doc, stationary, moving):
     sheet = doc.Parameters
     angle_cell, mirror_cell = (sheet.getCellFromAlias(name) for name in ("OpenAngle", "MirrorSide"))
     finished = stationary + moving + list(doc.Curtains.Group) + list(doc.HingeReference.Group)
-    enclosure = (
-        (doc.FloorCore, doc.FloorFrame, doc.FloorCoreStock, None),
-        (doc.FrontCoreInsulation, doc.FrontFrame, doc.FrontCoreSeat, doc.FrontOpening),
-        (doc.RearCorePocket, doc.RearFrameStock, doc.RearCoreSeat, None),
-        (doc.LeftCoreInsulation, doc.LeftFrame, doc.LeftCoreSeat, doc.SideOpening),
-        (doc.RightCoreInsulation, doc.RightFrame, doc.RightCoreSeat, doc.SideOpening),
-        (doc.LidCore, doc.LidFrame, doc.LidCoreStock, None),
-    )
-    framed_openings = {frame.Name for _, frame, _, opening in enclosure if opening is not None}
     for mirrored in (0, 1):
         sheet.set(mirror_cell, str(mirrored))
         doc.recompute()
         for item in finished:
-            allowed_solids = (1, 2) if item.Name in framed_openings else (1,)
-            if item.Shape.isNull() or not item.Shape.isValid() or len(item.Shape.Solids) not in allowed_solids:
+            if item.Shape.isNull() or not item.Shape.isValid() or len(item.Shape.Solids) != 1:
                 raise RuntimeError(f"Invalid C1 solid in handedness {mirrored}: {item.Name}")
-        side = doc.RightOuterPanel if mirrored else doc.LeftOuterPanel
-        if side.Shape.Volume >= doc.getObject(side.Name.replace("Panel", "Seat")).Shape.Volume:
-            raise RuntimeError("The side opening did not cut its intended wall.")
-        if doc.FrontOuterPanel.Shape.Volume >= doc.FrontOuterSeat.Shape.Volume:
-            raise RuntimeError("The front opening did not cut the front wall.")
+        side, side_profile, closed, closed_profile = (
+            (doc.RightPanel, doc.RightProfile, doc.LeftPanel, doc.LeftProfile) if mirrored else
+            (doc.LeftPanel, doc.LeftProfile, doc.RightPanel, doc.RightProfile)
+        )
+        if side.Shape.Volume >= side_profile.Shape.Volume or abs(closed.Shape.Volume - closed_profile.Shape.Volume) > 0.1:
+            raise RuntimeError("The side opening must cut only the selected wall.")
+        if doc.FrontPanel.Shape.Volume >= doc.FrontStock.Shape.Volume:
+            raise RuntimeError("The front opening did not cut the front panel.")
         if doc.DividerPanel.Shape.Volume >= doc.DividerBlank.Shape.Volume:
             raise RuntimeError("The divider passage did not cut the divider.")
-        for core, frame, envelope, opening in enclosure:
-            expected = envelope.Shape if opening is None else envelope.Shape.cut(opening.Shape)
-            if abs(expected.Volume - core.Shape.Volume - frame.Shape.Volume) > 0.1:
-                raise RuntimeError(f"Unfilled middle-layer envelope: {core.Name}")
-            if opening is not None:
-                clearance, _, _ = core.Shape.distToShape(opening.Shape)
-                if clearance < sheet.EntryReveal.Value - 0.01:
-                    raise RuntimeError(f"Incomplete solid timber entrance lining: {core.Name}")
+        for opening in (doc.FrontOpening, doc.SideOpening, doc.DividerPassage):
+            for fixed in stationary:
+                # The divider cutter extends below the finished floor to make a flush passage.
+                if opening == doc.DividerPassage and fixed == doc.Floor:
+                    continue
+                if opening.Shape.BoundBox.intersect(fixed.Shape.BoundBox) and opening.Shape.common(fixed.Shape).Volume > 0.1:
+                    raise RuntimeError(f"{fixed.Name} obstructs {opening.Name}.")
     sheet.set(mirror_cell, "0")
     doc.recompute()
     for angle in range(0, 181, 5):
@@ -365,7 +304,7 @@ def check_geometry(doc, stationary, moving):
             for fixed in stationary:
                 if shape.BoundBox.intersect(fixed.Shape.BoundBox) and shape.common(fixed.Shape).Volume > 0.1:
                     raise RuntimeError(f"Roof clash at {angle} degrees: {leaf.Name} / {fixed.Name}")
-    print("C1 geometry, insulation frames and entrance linings verified in both orientations; roof sweep checked at 37 poses.")
+    print("C1 panels, entrances and divider passage verified in both orientations; roof sweep checked at 37 poses.")
 
 
 if __name__ == "__main__":

@@ -11,8 +11,8 @@ An open hardware project for a modular, four-season outdoor shelter for communit
 ## Core design
 
 - Compact single-cat module with two independent, unobstructed exits: one front, one side; mirrored left/right layouts.
-- Raised insulated floor, insulated walls and roof, sloped rain-shedding roof, and easy access for cleaning.
-- Passive winter insulation and summer shade/ventilation; protected removable seasonal accessories.
+- Raised plywood shell assembled with straight cuts and square cleats, with a sloped rain-shedding roof and full cleaning access.
+- Replaceable dry-straw bedding, draft protection and a ventilated shade screen. Cold-weather performance is a prototype target.
 - Complete and usable without electricity, a camera, heating, or a 3D printer.
 
 ### Optional extensions

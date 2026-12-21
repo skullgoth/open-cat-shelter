@@ -14,11 +14,11 @@ Build a compact, independent shelter for a visiting adult community cat in a tem
 | WEL-02 | Rounded, smooth surfaces; no exposed sharp fasteners, insulation, accessible electrical cables or entanglement hazards. | Visual and tactile inspection before animal access. |
 | WEL-03 | No dependency on electricity or electronics for safe exit, weather protection, or normal use. | Disconnect all accessories and verify normal passive functions. |
 | WEL-04 | Compact sleeping space for an adult cat, out of direct drafts, with an optional full-depth removable center divider and a low pass-through near the front. Both exits remain independently usable. | Verify the pass-through and both exit routes with PVC strips and bedding fitted. |
-| ENV-01 | Enclose the floor, wall and roof insulation with skins, solid perimeter frames and solid timber lining at each entrance. Protect all exposed wood edges and joints. | Inspect panel sections, corners and both openings; check core moisture after weather exposure. |
+| ENV-01 | Use single-sheet exterior-use plywood panels for the walls, floor and lid. Keep the entrance cutouts and panel joints free of exposed insulation. Smooth and seal cut wood edges before assembly. | Build with a saw and drill, inspect corners and openings, and inspect cut edges and bedding after the rain test. |
 | ENV-02 | Raised base with stable feet and no contact with persistent ground moisture. | Check stability and clearance on representative substrate. |
 | ENV-03 | Monopitch water-shedding roof with protected ventilation, overhangs, drip control and drainage away from openings, shed and fence. | Hose/rain test while unoccupied; inspect interior and supports. |
 | ENV-04 | Passive summer ventilation, shade and a ventilated secondary roof or equivalent solar protection; no requirement for powered cooling. | Compare internal temperature and humidity with ambient conditions in an unloaded prototype. |
-| ENV-05 | Dry loose straw is the default winter bedding; easy removal, drying and replacement; no bedding blocking exits. | Inspect access and change bedding. |
+| ENV-05 | Dry loose straw is the default winter bedding. Keep both exits and the divider passage clear. Assess cold-weather suitability of the shell and bedding together. | Change the bedding during the cleaning trial and log temperature and moisture in an unoccupied cold-weather prototype. |
 | MNT-01 | The rear-hinged roof opens to 180° without a built-in hold-open device. The open roof clears the top for access to the floor liner and both entrances. | Measure lifting effort and reach, check the installed sweep and lid resting position, and demonstrate cleaning and reclosing. |
 | MNT-02 | Worn flaps, seals, liners and accessories are individually replaceable. | Demonstrate removal without destroying structural parts. |
 | MNT-03 | Entire base can be made with common hand/power tools and locally obtainable stock. Printing is strictly optional; every printable accessory has a non-printed alternative or can be omitted. | Review complete BOM and assembly without printed parts. |
@@ -33,10 +33,10 @@ Build a compact, independent shelter for a visiting adult community cat in a tem
 | Clear internal width | 600 mm |
 | Clear internal depth | 450 mm |
 | Clear internal height, low/high | 380 / 460 mm |
-| Insulation, initial design assumption | 40 mm |
+| Exterior-use plywood, initial design assumption | 18 mm |
 | Ground clearance, initial target | 200 mm |
 | Nominal opening, clear passage | 150 × 170 mm |
-| Approximate body footprint, excluding roof overhangs | 730 × 580 mm |
+| Body footprint, excluding roof overhangs | 636 × 486 mm |
 
 These are starting points for the compact single-module concept, not established feline welfare standards. Actual clear passage depends on liners, flaps, thresholds, body size and site. External dimensions, roof thickness, pitch, final clearances, stock thicknesses and fastener lengths must be resolved together in CAD. Do not buy or cut from this table.
 
@@ -59,7 +59,7 @@ Candidate accessories: camera bracket, removable ventilation grille, cable guide
 ## Open design questions
 
 - Exact available installation area, access side, wind and drainage orientation.
-- Final wall/floor/roof stack, roof geometry, thermal bridging and moisture management.
+- Exterior-use sheet stock, edge sealing, roof weather cover and moisture management.
 - Hinge selection, rear sweep clearance, open-lid resting position and weather seal.
 - Clear opening sizes, mirror layout, optional baffle and seasonal vent details.
 - Material availability and verified retail stock for the parametric FreeCAD model.
