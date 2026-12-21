@@ -1,4 +1,4 @@
-"""Cut plan for prototype P1 (C1 r1.1, method 1).
+"""Cut plan for prototype P1 (C1 r2, method 1).
 
 Reads designs/cad/exports/cutlist.xlsx, places every part on stock and writes:
 
@@ -74,7 +74,7 @@ wall = sum(float(r["thickness_mm"]) for r in rows if r["part"].startswith("Front
            and r["part"].endswith(("outer skin", "inner skin", "batten bottom")))
 width = max(float(r["length_mm"]) for r in rows if r["part"] == "Front wall - outer skin")
 EXTRA = [("X01", width, 60.0, "Hinge packer strip, rear wall")]
-EXTRA += [(f"X0{i}", 200.0, 30.0, "PVC strip clamp bar") for i in (2, 3)]
+EXTRA += [(f"X0{i}", 240.0, 30.0, "PVC strip clamp bar") for i in (2, 3)]
 groups[outer] += EXTRA
 
 
@@ -199,7 +199,7 @@ with PdfPages(os.path.join(HERE, "cut-plan.pdf")) as pdf:
         ax.set_xlim(-50, W + 50)
         ax.set_ylim(H + 60, -50)
         ax.set_aspect("equal")
-        ax.set_title(f"OpenCatShelter C1 r1.1 - prototype P1 cut plan - {title} ({W:.0f} x {H:.0f} mm)", fontsize=10)
+        ax.set_title(f"OpenCatShelter C1 r2 - prototype P1 cut plan - {title} ({W:.0f} x {H:.0f} mm)", fontsize=10)
         ax.text(0, H + 40, f"Kerf {kerf:.0f} mm. Rectangles only: cut slopes and openings at home from the drawings. "
                 "Blue = CAD part (id = cut list), orange = prototype addition (build guide).", fontsize=7, va="top")
         ax.axis("off")

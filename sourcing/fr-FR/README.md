@@ -1,12 +1,12 @@
 # France — liste d'achats locale (fr-FR)
 
-Correspondance entre la [liste générique](../../prototype/p1/shopping-list.md) du prototype P1 et des produits vendus en France. Détail ligne par ligne, avec enseigne, référence et lien : [c1-r1.1-p1.xlsx](c1-r1.1-p1.xlsx) (Excel), version imprimable [c1-r1.1-p1.pdf](c1-r1.1-p1.pdf). Monnaie : EUR.
+Correspondance entre la [liste générique](../../prototype/p1/shopping-list.md) du prototype P1 et des produits vendus en France. Détail ligne par ligne, avec enseigne, référence et lien : [c1-r2-p1.xlsx](c1-r2-p1.xlsx) (Excel), version imprimable [c1-r2-p1.pdf](c1-r2-p1.pdf). Monnaie : EUR.
 
 **État au 21/12/2026 :** 21 articles sur 28 ont un produit identifié. Leroy Merlin d'abord ; quand Leroy Merlin ne l'a pas, une autre enseigne est indiquée (Brico Dépôt, Castorama, Bricomarché, Mr Bricolage, fournisseur pro). Les 7 restants sont des articles courants (peinture, papier abrasif, dalles, paille…) ou introuvables en grande surface (grenouillère inox).
 
 **Prix et stock non vérifiés.** Les sites refusent les accès automatisés : les références viennent des adresses des fiches produit (chez Leroy Merlin, le nombre à la fin de l'adresse est la référence ; ailleurs c'est souvent l'EAN). Vérifier en magasin ou dans l'appli, puis passer la ligne en `verified` avec le prix et la date.
 
-## Sections standard utilisées (révision r1.1)
+## Sections standard utilisées (révision r2)
 
 Le design utilise les sections qu'on trouve partout en France :
 
@@ -21,7 +21,7 @@ Le design utilise les sections qu'on trouve partout en France :
 
 ## Bon à savoir
 
-- Leroy Merlin fait la **découpe sur mesure** du contreplaqué. Apporter [cut-plan.pdf](../../prototype/p1/cut-plan.pdf) : une plaque de 15 mm et une de 10 mm suffisent. Les découpes biaises et les ouvertures restent à faire chez soi.
+- Leroy Merlin fait la **découpe sur mesure** du contreplaqué. Apporter [cut-plan.pdf](../../prototype/p1/cut-plan.pdf) : deux plaques de 15 mm et deux de 10 mm. Les découpes biaises et les ouvertures restent à faire chez soi.
 - Tasseaux : vérifier au mètre, 43 à 45 mm. Prendre des tasseaux droits et secs.
 - Ne pas confondre la **colle D3** (résiste à l'humidité) et la **colle PU / D4** (extérieur) : prendre PU ou D4.
 
@@ -34,7 +34,7 @@ Le design utilise les sections qu'on trouve partout en France :
 | POST70 | Poteau 70 × 70 autoclave classe 4 |
 | XPS40 | Polystyrène extrudé (XPS) 40 mm |
 | SCR… | Vis bois inox tête fraisée |
-| HINGE | Charnière inox |
+| HINGE | Paumelle inox (charnière à broche, le couvercle se dégage) |
 | LATCH | Grenouillère inox |
 | EYE / CHAIN / QLINK | Piton à visser inox / chaîne inox / maillon rapide inox |
 | BRACKET | Équerre inox |
