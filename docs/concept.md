@@ -18,6 +18,21 @@ A fixed double roof plus a full-width front service door was considered. It offe
 
 AI-generated concept illustration, not CAD, not to scale and not a manufacturing guide. It communicates the intended access, roof geometry and optional camera. Opening proportions, actual hinges and stay, feet, fasteners, finishes, tray, seals, vent details, and clearances are not engineering specifications. The drawing omits the optional weather flaps and detailed drip control.
 
+## Configuration comparison
+
+![Four optional configurations of C1](../designs/renders/c1-configurations.png)
+
+| Position | Camera | Interior wind baffle |
+| --- | --- | --- |
+| Top left | No | No |
+| Top right | Yes | No |
+| Bottom left | No | Yes |
+| Bottom right | Yes | Yes |
+
+All four configurations share the same passive enclosure, roof, insulation and two escape routes. The optional camera and baffle are independent; either can be fitted or removed without changing the base structure. The short removable baffle is a wind deflector behind the front opening, not a division into separate sleeping compartments. Keep generous space around its free end and both exits; verify the clearance, camera field of view, stability, attachment and cleaning with bedding installed. Its geometry will be decided in CAD, not from this render.
+
+The AI-generated images are concept illustrations; minor differences in finishes, opening proportions, and depicted roof hardware are not meaningful specifications.
+
 ## Geometry
 
 Use the following as a starting envelope, not cut dimensions.
@@ -55,7 +70,7 @@ Left-exit variant, top view (not to scale). Mirror it for a right-exit module.
                            FRONT ENTRY
 ```
 
-The two entrances are on adjacent faces, away from the same corner. Keep the whole floor navigable. A wind baffle is an optional later removable accessory, not a blocking divider or single-route vestibule. Both openings remain usable without flaps, power, or accessories. The exterior approach to both openings must remain clear even when placed next to a fence or shed. A removable, stable broad landing/step may be useful for less agile cats; it must not obstruct either escape route.
+The two entrances are on adjacent faces, away from the same corner. Keep the whole floor navigable. A removable partial wind baffle is an optional accessory, not a permanent divider or single-route vestibule. Both openings remain usable without flaps, power, or accessories. The exterior approach to both openings must remain clear even when placed next to a fence or shed. A removable, stable broad landing/step may be useful for less agile cats; it must not obstruct either escape route.
 
 ## Shell and thermal concept
 
